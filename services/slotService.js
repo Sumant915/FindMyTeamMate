@@ -1,22 +1,28 @@
 const Team = require("../models/team.model");
 const ApiError = require("../utils/apiError");
 
-const isSlotAvailable = async (teamId, role) => {
+/**
+ * Resolve team object dynamically (accepts either a Team document or an ObjectId string/ref)
+ */
+const resolveTeam = async (teamId) => {
+  if (teamId && typeof teamId === "object" && teamId.openSlots) {
+    return teamId;
+  }
   const team = await Team.findById(teamId);
   if (!team) {
     throw new ApiError(404, "Team not found");
   }
+  return team;
+};
 
+const isSlotAvailable = async (teamId, role) => {
+  const team = await resolveTeam(teamId);
   const slot = team.openSlots.find((s) => s.role === role && !s.filled);
   return !!slot;
 };
 
 const fillSlot = async (teamId, role, userId) => {
-  const team = await Team.findById(teamId);
-  if (!team) {
-    throw new ApiError(404, "Team not found");
-  }
-
+  const team = await resolveTeam(teamId);
   const slot = team.openSlots.find((s) => s.role === role && !s.filled);
   if (!slot) {
     throw new ApiError(400, `No unfilled slot found for role ${role}`);
@@ -29,11 +35,7 @@ const fillSlot = async (teamId, role, userId) => {
 };
 
 const reopenSlot = async (teamId, role) => {
-  const team = await Team.findById(teamId);
-  if (!team) {
-    throw new ApiError(404, "Team not found");
-  }
-
+  const team = await resolveTeam(teamId);
   const slot = team.openSlots.find((s) => s.role === role && s.filled);
   if (!slot) {
     const anySlot = team.openSlots.find((s) => s.role === role);
@@ -52,11 +54,7 @@ const reopenSlot = async (teamId, role) => {
 };
 
 const incrementPending = async (teamId, role) => {
-  const team = await Team.findById(teamId);
-  if (!team) {
-    throw new ApiError(404, "Team not found");
-  }
-
+  const team = await resolveTeam(teamId);
   const slot = team.openSlots.find((s) => s.role === role && !s.filled);
   if (!slot) {
     throw new ApiError(400, `No open slot found for role ${role}`);
@@ -68,11 +66,7 @@ const incrementPending = async (teamId, role) => {
 };
 
 const decrementPending = async (teamId, role) => {
-  const team = await Team.findById(teamId);
-  if (!team) {
-    throw new ApiError(404, "Team not found");
-  }
-
+  const team = await resolveTeam(teamId);
   const slot = team.openSlots.find((s) => s.role === role);
   if (!slot) {
     throw new ApiError(400, `No slot found for role ${role}`);

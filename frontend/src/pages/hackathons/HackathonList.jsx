@@ -76,9 +76,9 @@ const HackathonList = () => {
 
   const getModeBadge = (mode) => {
     const m = mode?.toLowerCase();
-    if (m === 'online') return 'bg-primary/20 text-primary border-primary/30';
-    if (m === 'offline') return 'bg-success/20 text-success border-success/30';
-    return 'bg-accent/20 text-accent border-accent/30'; // hybrid
+    if (m === 'online') return 'bg-indigo-50 text-indigo-700 border-indigo-100';
+    if (m === 'offline') return 'bg-emerald-50 text-emerald-700 border-emerald-100';
+    return 'bg-amber-50 text-amber-700 border-amber-100'; // hybrid
   };
 
   const getHackathonStatus = (h) => {
@@ -119,13 +119,13 @@ const HackathonList = () => {
       <div className="bg-card border border-border rounded-xl p-4 mb-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="relative">
-            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
+            <MagnifyingGlassIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted" />
             <input
               type="text"
               placeholder="Search hackathons..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-input border border-border rounded-lg pl-10 pr-4 py-2 text-sm text-text-primary focus:outline-none focus:border-primary transition-colors"
+              className="w-full bg-input border border-border rounded-lg pl-12 pr-4 py-2 text-sm text-text-primary focus:outline-none focus:border-primary transition-colors"
             />
           </div>
           
@@ -159,56 +159,58 @@ const HackathonList = () => {
           {filteredHackathons.map(h => {
             const status = getHackathonStatus(h);
             return (
-              <div key={h._id} className="bg-card border border-border rounded-xl p-6 shadow-sm flex flex-col h-full hover:border-primary/40 transition-colors">
+              <div key={h._id} className="bg-white border-l-4 border-l-primary border-y border-r border-border rounded-xl p-6 shadow-[0_1px_3px_0_rgba(0,0,0,0.03),0_1px_2px_0_rgba(0,0,0,0.015)] flex flex-col h-full hover:shadow-md transition-all duration-300">
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h2 className="text-xl font-bold text-text-primary">{h.name}</h2>
-                    <p className="text-sm text-text-muted mt-1">by {h.organizer}</p>
+                    <p className="text-sm text-text-muted mt-1 font-medium">by {h.organizer}</p>
                   </div>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded border ${getModeBadge(h.mode)}`}>
+                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border ${getModeBadge(h.mode)}`}>
                     {h.mode || 'Online'}
                   </span>
                 </div>
 
                 {h.mode !== 'Online' && h.location && (
-                  <p className="text-sm text-text-muted mb-4 flex items-center gap-1.5">
+                  <p className="text-sm text-text-muted mb-4 flex items-center gap-1.5 font-medium">
                     📍 {h.location}
                   </p>
                 )}
 
                 <div className="grid grid-cols-2 gap-4 mb-6">
-                  <div className="bg-input/50 border border-border rounded-lg p-3 text-center">
+                  <div className="bg-indigo-50/40 border border-indigo-100/40 rounded-lg p-3 text-center shadow-[0_1px_2px_rgba(79,70,229,0.02)]">
                     <p className="text-xs text-text-muted uppercase tracking-wider mb-1">Max Team</p>
-                    <p className="font-semibold text-text-primary">{h.maxTeamSize} members</p>
+                    <p className="font-semibold text-indigo-900">{h.maxTeamSize} members</p>
                   </div>
-                  <div className="bg-input/50 border border-border rounded-lg p-3 text-center">
+                  <div className="bg-indigo-50/40 border border-indigo-100/40 rounded-lg p-3 text-center shadow-[0_1px_2px_rgba(79,70,229,0.02)]">
                     <p className="text-xs text-text-muted uppercase tracking-wider mb-1">Registered</p>
-                    <p className="font-semibold text-text-primary">{h.registeredTeams?.length || 0} teams</p>
+                    <p className="font-semibold text-indigo-900">{h.registeredTeams?.length || 0} teams</p>
                   </div>
                 </div>
 
-                <div className="mb-6 flex-1 flex flex-col justify-center items-center py-4 bg-input/20 border border-border/50 rounded-lg">
+                <div className="mb-6 flex-1 flex flex-col justify-center items-center py-4 bg-indigo-50/20 border border-indigo-100/30 rounded-lg">
                    {status === 'Upcoming' ? (
                      <>
-                       <p className="text-xs text-text-muted uppercase tracking-wider mb-2">Starts In</p>
+                       <p className="text-[10px] text-indigo-600 font-extrabold uppercase tracking-widest mb-2">Starts In</p>
                        <CountdownTimer targetDate={h.startDate} />
                      </>
                    ) : status === 'Ongoing' ? (
                      <>
-                       <p className="text-xs text-success font-bold uppercase tracking-wider mb-2">● LIVE NOW</p>
-                       <span className="text-sm text-text-muted">Ends {format(new Date(h.endDate), 'MMM d')}</span>
+                       <p className="text-xs text-emerald-600 font-extrabold uppercase tracking-wider mb-1.5 flex items-center gap-1.5 bg-emerald-50 border border-emerald-100/80 px-2 py-0.5 rounded-full">
+                         <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> Live Now
+                       </p>
+                       <span className="text-xs text-text-muted font-medium">Ends {format(new Date(h.endDate), 'MMM d')}</span>
                      </>
                    ) : (
-                     <span className="text-sm font-medium text-text-muted">Hackathon Ended</span>
+                     <span className="text-xs font-bold text-text-muted bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full uppercase tracking-wider">Hackathon Ended</span>
                    )}
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-text-muted mb-4 border-t border-border pt-4">
+                <div className="flex items-center justify-between text-xs text-text-muted mb-4 border-t border-border pt-4 font-semibold">
                   <div className="flex items-center gap-1"><CalendarIcon className="w-4 h-4"/> Start: {format(new Date(h.startDate), 'MMM d, yyyy')}</div>
                   <div className="flex items-center gap-1"><TrophyIcon className="w-4 h-4"/> End: {format(new Date(h.endDate), 'MMM d, yyyy')}</div>
                 </div>
 
-                <Link to={`/hackathons/${h._id}`} className="w-full py-2 bg-primary/10 text-primary hover:bg-primary hover:text-white border border-primary/20 rounded-lg font-medium text-sm transition-colors text-center mt-auto">
+                <Link to={`/hackathons/${h._id}`} className="w-full py-2.5 bg-indigo-50 hover:bg-primary hover:text-white text-primary border border-indigo-100 hover:border-primary rounded-lg font-bold text-sm transition-all text-center mt-auto shadow-sm">
                   View Details
                 </Link>
               </div>

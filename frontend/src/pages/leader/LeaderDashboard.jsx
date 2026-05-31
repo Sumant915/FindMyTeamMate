@@ -253,28 +253,28 @@ const LeaderDashboard = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Pending Requests Section */}
-            <div className="bg-card border border-border rounded-xl p-6">
+            <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
               <h3 className="text-lg font-semibold text-text-primary mb-6 flex items-center justify-between">
                 Pending Requests
-                <span className="bg-primary/20 text-primary text-xs px-2 py-1 rounded-full">{activeTeamRequests.length}</span>
+                <span className="bg-blue-50 border border-blue-100 text-primary text-xs px-2 py-1 rounded-full">{activeTeamRequests.length}</span>
               </h3>
 
               {activeTeamRequests.length > 0 ? (
                 <div className="space-y-4">
                   {activeTeamRequests.map(req => (
-                    <div key={req._id} className="bg-input/50 border border-border rounded-lg p-5">
+                    <div key={req._id} className="bg-gray-50 border border-border rounded-xl p-5 shadow-sm">
                       <div className="flex justify-between items-start mb-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-input flex items-center justify-center font-bold text-text-primary">
+                          <div className="w-10 h-10 rounded-full bg-white border border-border flex items-center justify-center font-bold text-text-primary">
                             {(req.sender || req.user)?.name?.charAt(0) || 'U'}
                           </div>
                           <div>
                             <p className="font-semibold text-text-primary">{(req.sender || req.user)?.name}</p>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded border border-primary/30 uppercase tracking-wide font-semibold">
+                              <span className="text-[10px] bg-blue-50 border border-blue-100 text-primary px-1.5 py-0.5 rounded uppercase tracking-wide font-semibold">
                                 {(req.sender || req.user)?.tier || 'Newbie'}
                               </span>
-                              <span className="text-[10px] bg-warning/20 text-warning px-1.5 py-0.5 rounded border border-warning/30 flex items-center gap-1">
+                              <span className="text-[10px] bg-amber-50 border border-amber-200 text-amber-700 px-1.5 py-0.5 rounded flex items-center gap-1">
                                 ⭐ {(req.sender || req.user)?.scores?.total || (req.sender || req.user)?.score?.totalScore || 0}
                               </span>
                             </div>
@@ -286,24 +286,24 @@ const LeaderDashboard = () => {
                       </div>
 
                       <div className="mb-4">
-                        <p className="text-sm font-medium text-text-primary mb-2">
-                          Applied for: <span className="bg-card border border-border px-2 py-0.5 rounded text-xs ml-1">{req.appliedRole}</span>
+                        <p className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">
+                          Applied for: <span className="bg-white border border-border px-2 py-0.5 rounded text-xs ml-1 font-semibold text-text-primary normal-case">{req.appliedRole}</span>
                         </p>
                         {req.message && (
-                          <div className="bg-card border-l-2 border-primary p-3 rounded-r-lg">
-                            <p className="text-sm text-text-muted italic">"{req.message}"</p>
+                          <div className="bg-white border-l-2 border-primary p-3 rounded-r-lg border border-border border-l-0">
+                            <p className="text-xs text-text-muted italic">"{req.message}"</p>
                           </div>
                         )}
                       </div>
 
                       <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
-                        <Link to={`/chat/request/${req._id}`} className="flex-1 min-w-[80px] text-center px-3 py-1.5 border border-primary text-primary hover:bg-primary/10 rounded-lg text-sm font-medium transition-colors">
+                        <Link to={`/chat/request/${req._id}`} className="flex-grow min-w-[80px] text-center px-3 py-1.5 btn-secondary text-xs font-bold transition-all shadow-sm">
                           Chat
                         </Link>
-                        <button onClick={() => handleAccept(req._id)} disabled={actionLoading} className="flex-1 min-w-[80px] flex items-center justify-center gap-1 px-3 py-1.5 bg-success text-white hover:bg-success/90 rounded-lg text-sm font-medium transition-colors disabled:opacity-50">
+                        <button onClick={() => handleAccept(req._id)} disabled={actionLoading} className="flex-grow min-w-[80px] flex items-center justify-center gap-1 px-3 py-1.5 btn-primary bg-success border-success hover:bg-success hover:bg-opacity-95 text-white rounded-lg text-xs font-bold transition-all shadow-sm disabled:opacity-50">
                           <CheckCircleIcon className="w-4 h-4" /> Accept
                         </button>
-                        <button onClick={() => openRejectModal(req._id)} disabled={actionLoading} className="flex-1 min-w-[80px] flex items-center justify-center gap-1 px-3 py-1.5 bg-danger text-white hover:bg-danger/90 rounded-lg text-sm font-medium transition-colors disabled:opacity-50">
+                        <button onClick={() => openRejectModal(req._id)} disabled={actionLoading} className="flex-grow min-w-[80px] flex items-center justify-center gap-1 px-3 py-1.5 btn-danger rounded-lg text-xs font-bold transition-all shadow-sm disabled:opacity-50">
                           <XCircleIcon className="w-4 h-4" /> Reject
                         </button>
                       </div>
@@ -318,29 +318,29 @@ const LeaderDashboard = () => {
             </div>
 
             {/* Slot Management Section */}
-            <div className="bg-card border border-border rounded-xl p-6 flex flex-col h-full">
+            <div className="bg-card border border-border rounded-xl p-6 shadow-sm flex flex-col h-full">
               <h3 className="text-lg font-semibold text-text-primary mb-6">Team Slots</h3>
               
               <div className="space-y-4 flex-1">
                 {activeTeam.openSlots?.map(slot => (
-                  <div key={slot._id || slot.role} className="bg-input/50 border border-border rounded-lg p-4">
+                  <div key={slot._id || slot.role} className="bg-gray-50 border border-border rounded-xl p-4 shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <h4 className="font-semibold text-text-primary">{slot.role}</h4>
                         <p className="text-xs text-text-muted mt-1 flex items-center gap-2">
-                          Min Score: <span className="font-medium text-warning">{slot.minScore || 0}</span>
+                          Min Score: <span className="font-medium text-amber-700 bg-amber-50 px-1 rounded">{slot.minScore || 0}</span>
                         </p>
                       </div>
                       {slot.filled || slot.isFilled ? (
-                        <span className="text-[10px] bg-success/20 text-success px-1.5 py-0.5 rounded border border-success/30 font-bold uppercase tracking-wider">Filled</span>
+                        <span className="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-200 font-bold uppercase tracking-wider">Filled</span>
                       ) : (
-                        <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded border border-primary/30 font-bold uppercase tracking-wider">Open</span>
+                        <span className="text-[10px] bg-blue-50 text-primary px-1.5 py-0.5 rounded border border-blue-200 font-bold uppercase tracking-wider">Open</span>
                       )}
                     </div>
                     
                     <div className="flex flex-wrap gap-1 mb-3">
                       {slot.requiredSkills?.map((skill, sIdx) => (
-                        <span key={sIdx} className="text-[10px] bg-card border border-border px-1.5 py-0.5 rounded text-text-muted">
+                        <span key={sIdx} className="text-[10px] bg-white border border-border px-1.5 py-0.5 rounded text-text-muted font-semibold">
                           {skill}
                         </span>
                       ))}
@@ -351,15 +351,15 @@ const LeaderDashboard = () => {
                         {slot.filled || slot.isFilled ? (
                           <span>Filled by: <span className="font-medium text-text-primary">{slot.filledBy?.name || 'Member'}</span></span>
                         ) : (
-                          <span>Requests: <span className="bg-input px-1.5 py-0.5 rounded">{incomingRequests.filter(r => r.team?._id === activeTeam._id && r.appliedRole === slot.role && r.status === 'pending').length}</span></span>
+                          <span>Requests: <span className="bg-white border border-border px-1.5 py-0.5 rounded font-semibold text-text-primary">{incomingRequests.filter(r => r.team?._id === activeTeam._id && r.appliedRole === slot.role && r.status === 'pending').length}</span></span>
                         )}
                       </div>
                       <div className="flex gap-2">
-                        <button onClick={() => openEditSlot(slot)} className="p-1.5 text-text-muted hover:text-primary hover:bg-input rounded transition-colors" title="Edit">
+                        <button onClick={() => openEditSlot(slot)} className="p-1.5 text-text-muted hover:text-primary hover:bg-white rounded border border-transparent hover:border-border transition-colors" title="Edit">
                           <PencilIcon className="w-4 h-4" />
                         </button>
                         {!(slot.filled || slot.isFilled) && (
-                          <button onClick={() => handleRemoveSlot(activeTeam._id, slot._id)} className="p-1.5 text-text-muted hover:text-danger hover:bg-danger/10 rounded transition-colors" title="Remove">
+                          <button onClick={() => handleRemoveSlot(activeTeam._id, slot._id)} className="p-1.5 text-text-muted hover:text-danger hover:bg-red-50 rounded border border-transparent hover:border-red-100 transition-colors" title="Remove">
                             <TrashIcon className="w-4 h-4" />
                           </button>
                         )}
@@ -369,7 +369,7 @@ const LeaderDashboard = () => {
                 ))}
               </div>
 
-              <button onClick={openAddSlot} className="w-full mt-6 py-2.5 border-2 border-dashed border-border text-text-muted hover:text-primary hover:border-primary/50 hover:bg-primary/5 rounded-lg transition-colors flex items-center justify-center gap-2 font-medium text-sm">
+              <button onClick={openAddSlot} className="w-full mt-6 py-2.5 btn-secondary border-dashed hover:border-primary/40 hover:bg-blue-50/20 text-text-muted hover:text-primary flex items-center justify-center gap-2 font-medium text-sm">
                 <PlusIcon className="w-4 h-4" /> Add Slot
               </button>
             </div>

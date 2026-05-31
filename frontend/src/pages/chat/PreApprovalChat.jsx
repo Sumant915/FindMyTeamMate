@@ -139,7 +139,7 @@ const PreApprovalChat = () => {
   if (loading) return <div className="flex justify-center items-center h-screen"><LoadingSpinner /></div>;
   if (!request) return null;
 
-  const requestLeaderId = typeof request.team?.leader === 'object' ? request.team?.leader?._id : request.team?.leader;
+  const requestLeaderId = request.leader?._id || request.leader || (typeof request.team?.leader === 'object' ? request.team?.leader?._id : request.team?.leader);
   const isLeader = requestLeaderId && user?._id && String(requestLeaderId).trim().toLowerCase() === String(user._id).trim().toLowerCase();
   const isPending = request.status === 'pending';
 

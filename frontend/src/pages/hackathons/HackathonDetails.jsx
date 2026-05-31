@@ -68,9 +68,9 @@ const HackathonDetails = () => {
 
   const getModeColor = (mode) => {
     const m = mode?.toLowerCase();
-    if (m === 'online') return 'bg-primary/20 text-primary border-primary/30';
-    if (m === 'offline') return 'bg-success/20 text-success border-success/30';
-    return 'bg-accent/20 text-accent border-accent/30'; 
+    if (m === 'online') return 'bg-indigo-50 text-indigo-700 border-indigo-100';
+    if (m === 'offline') return 'bg-emerald-50 text-emerald-700 border-emerald-100';
+    return 'bg-amber-50 text-amber-700 border-amber-100'; 
   };
 
   if (loading) return <div className="flex justify-center items-center h-screen"><LoadingSpinner /></div>;
@@ -102,9 +102,9 @@ const HackathonDetails = () => {
               </span>
             )}
             <span className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border ${
-              status === 'Ongoing' ? 'bg-success/20 text-success border-success/30 animate-pulse' :
-              status === 'Ended' ? 'bg-input text-text-muted border-border' :
-              'bg-warning/20 text-warning border-warning/30'
+              status === 'Ongoing' ? 'bg-emerald-50 text-emerald-700 border-emerald-100 animate-pulse' :
+              status === 'Ended' ? 'bg-slate-50 text-slate-700 border-slate-200' :
+              'bg-indigo-50 text-indigo-700 border-indigo-100'
             }`}>
               {status}
             </span>
@@ -158,18 +158,18 @@ const HackathonDetails = () => {
 
         {/* Stats */}
         <div className="bg-card border border-border rounded-2xl p-6 flex flex-col gap-4 shadow-sm">
-          <div className="bg-input/50 border border-border rounded-xl p-4 text-center flex-1 flex flex-col justify-center">
-            <span className="text-3xl font-black text-primary mb-1">{teams.length}</span>
-            <span className="text-xs font-bold text-text-muted uppercase tracking-wider">Registered Teams</span>
+          <div className="bg-indigo-50/40 border border-indigo-100/40 rounded-xl p-4 text-center flex-1 flex flex-col justify-center shadow-[0_1px_2px_rgba(79,70,229,0.02)]">
+            <span className="text-3xl font-black text-indigo-900 mb-1">{teams.length}</span>
+            <span className="text-xs font-bold text-indigo-600 uppercase tracking-wider">Registered Teams</span>
           </div>
           <div className="grid grid-cols-2 gap-4 flex-1">
-            <div className="bg-input/50 border border-border rounded-xl p-4 text-center flex flex-col justify-center">
-              <span className="text-xl font-black text-text-primary mb-1">{hackathon.maxTeamSize}</span>
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider leading-tight">Max Size</span>
+            <div className="bg-indigo-50/40 border border-indigo-100/40 rounded-xl p-4 text-center flex flex-col justify-center shadow-[0_1px_2px_rgba(79,70,229,0.02)]">
+              <span className="text-xl font-black text-indigo-900 mb-1">{hackathon.maxTeamSize}</span>
+              <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider leading-tight">Max Size</span>
             </div>
-            <div className="bg-input/50 border border-border rounded-xl p-4 text-center flex flex-col justify-center">
-              <span className="text-xl font-black text-text-primary mb-1">{durationDays}</span>
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider leading-tight">Days</span>
+            <div className="bg-indigo-50/40 border border-indigo-100/40 rounded-xl p-4 text-center flex flex-col justify-center shadow-[0_1px_2px_rgba(79,70,229,0.02)]">
+              <span className="text-xl font-black text-indigo-900 mb-1">{durationDays}</span>
+              <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider leading-tight">Days</span>
             </div>
           </div>
         </div>

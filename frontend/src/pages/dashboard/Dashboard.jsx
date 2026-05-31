@@ -55,7 +55,7 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen bg-[#0c0c0e]">
+      <div className="flex justify-center items-center h-screen bg-main">
         <LoadingSpinner />
       </div>
     );
@@ -65,22 +65,21 @@ const Dashboard = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in font-sans">
       
       {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-gradient-to-r from-violet-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-violet-600/10 relative overflow-hidden select-none">
-        <div className="absolute right-0 bottom-0 top-0 w-1/3 bg-white/5 rounded-l-full blur-2xl pointer-events-none" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-white border border-border rounded-2xl p-6 sm:p-8 shadow-sm relative overflow-hidden select-none">
         <div className="space-y-2 z-10">
-          <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
+          <h1 className="font-display font-black text-2xl sm:text-3xl text-text-primary tracking-tight">
             Welcome back, {user?.name}! ⚡
           </h1>
-          <p className="text-violet-100 text-sm font-medium max-w-xl">
+          <p className="text-text-muted text-sm font-medium max-w-xl">
             Match with expert developers, discover upcoming hackathons, and form high-performance squads using AI.
           </p>
         </div>
         <div className="shrink-0 z-10">
           <button 
             onClick={() => navigate('/teams')} 
-            className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white text-violet-700 hover:bg-violet-50 font-bold text-sm shadow-md transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full sm:w-auto btn-primary shadow-sm"
           >
-            Find Teammates ➜
+            Find Teammates &rarr;
           </button>
         </div>
       </div>
@@ -97,11 +96,33 @@ const Dashboard = () => {
         
         {/* Right Column: Teams and Hackathons */}
         <div className="lg:col-span-2 space-y-6">
-          
+          {/* Leader Dashboard Quick Action Card */}
+          {teams.some(t => {
+            const leaderId = t.leader?._id || t.leader;
+            return leaderId && String(leaderId).trim().toLowerCase() === String(user?._id).trim().toLowerCase();
+          }) && (
+            <div className="glass-card p-6 border-l-4 border-l-primary flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 group transition-all duration-300">
+              <div className="space-y-1 z-10">
+                <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
+                  <span>👑</span> Leader Control Panel
+                </h2>
+                <p className="text-xs text-text-muted max-w-md">
+                  You are leading active teams! Manage incoming join requests, edit vacancy roles, and approve new squad members.
+                </p>
+              </div>
+              <button 
+                onClick={() => navigate('/leader')} 
+                className="w-full sm:w-auto btn-primary py-2 text-xs shadow-sm shrink-0 z-10"
+              >
+                Open Panel &rarr;
+              </button>
+            </div>
+          )}
+
           {/* My Teams */}
-          <div className="glass-card p-6 border border-[#232329] bg-[#141417]/85 backdrop-blur-md shadow-lg rounded-2xl space-y-4">
-            <h2 className="text-lg font-bold text-white flex items-center gap-2 border-b border-[#232329] pb-3">
-              <UserGroupIcon className="w-5 h-5 text-violet-400" />
+          <div className="glass-card p-6 border border-border shadow-sm rounded-2xl space-y-4">
+            <h2 className="text-lg font-bold text-text-primary flex items-center gap-2 border-b border-border pb-3">
+              <UserGroupIcon className="w-5 h-5 text-primary" />
               My Teams ({teams.length})
             </h2>
             {teams.length > 0 ? (
@@ -109,10 +130,10 @@ const Dashboard = () => {
                 {teams.map(team => (
                   <div 
                     key={team._id} 
-                    className="flex justify-between items-center p-4 bg-[#18181c]/50 border border-[#232329] rounded-xl hover:border-violet-500/30 transition-all duration-300"
+                    className="flex justify-between items-center p-4 bg-input border border-border rounded-xl hover:border-primary/30 transition-all duration-300"
                   >
                     <div>
-                      <h3 className="font-bold text-sm text-white">{team.teamName || team.name}</h3>
+                      <h3 className="font-bold text-sm text-text-primary">{team.teamName || team.name}</h3>
                       <p className="text-xs text-text-muted mt-0.5">{team.hackathon?.name || 'No hackathon linked'}</p>
                     </div>
                     <button
@@ -137,9 +158,9 @@ const Dashboard = () => {
           </div>
 
           {/* Active Hackathons */}
-          <div className="glass-card p-6 border border-[#232329] bg-[#141417]/85 backdrop-blur-md shadow-lg rounded-2xl space-y-4">
-            <h2 className="text-lg font-bold text-white flex items-center gap-2 border-b border-[#232329] pb-3">
-              <BriefcaseIcon className="w-5 h-5 text-violet-400" />
+          <div className="glass-card p-6 border border-border shadow-sm rounded-2xl space-y-4">
+            <h2 className="text-lg font-bold text-text-primary flex items-center gap-2 border-b border-border pb-3">
+              <BriefcaseIcon className="w-5 h-5 text-primary" />
               Active Hackathons ({hackathons.length})
             </h2>
             {hackathons.length > 0 ? (
@@ -147,10 +168,10 @@ const Dashboard = () => {
                 {hackathons.map(hackathon => (
                   <div 
                     key={hackathon._id} 
-                    className="flex justify-between items-center p-4 bg-[#18181c]/50 border border-[#232329] rounded-xl hover:border-violet-500/30 transition-all duration-300"
+                    className="flex justify-between items-center p-4 bg-input border border-border rounded-xl hover:border-primary/30 transition-all duration-300"
                   >
                     <div>
-                      <h3 className="font-bold text-sm text-white">{hackathon.name}</h3>
+                      <h3 className="font-bold text-sm text-text-primary">{hackathon.name}</h3>
                       <p className="text-xs text-text-muted mt-0.5">
                         Organizer: {hackathon.organizer} • Mode: {hackathon.mode}
                       </p>

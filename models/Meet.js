@@ -32,8 +32,16 @@ const meetSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["scheduled", "live", "ended"],
+      enum: ["scheduled", "live", "ended", "completed"],
       default: "scheduled",
+    },
+    startedAt: {
+      type: Date,
+      default: null,
+    },
+    endedAt: {
+      type: Date,
+      default: null,
     },
     participants: [
       {

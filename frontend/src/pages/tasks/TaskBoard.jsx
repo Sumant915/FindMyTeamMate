@@ -180,9 +180,9 @@ const TaskBoard = ({ isEmbed = false, teamId: propTeamId }) => {
   if (!team) return null;
 
   const columns = [
-    { id: 'todo', label: 'TODO', headerColor: 'bg-input text-text-primary border-border' },
-    { id: 'in_progress', label: 'IN PROGRESS', headerColor: 'bg-primary/10 text-primary border-primary/20' },
-    { id: 'done', label: 'DONE', headerColor: 'bg-success/10 text-success border-success/20' }
+    { id: 'todo', label: 'TODO', headerColor: 'bg-gray-50 border-b border-border text-text-primary' },
+    { id: 'in_progress', label: 'IN PROGRESS', headerColor: 'bg-blue-50/50 border-b border-border text-primary' },
+    { id: 'done', label: 'DONE', headerColor: 'bg-emerald-50/50 border-b border-border text-success' }
   ];
 
   return (
@@ -215,7 +215,7 @@ const TaskBoard = ({ isEmbed = false, teamId: propTeamId }) => {
             <div key={col.id} className="flex-1 min-w-[320px] max-w-[450px] bg-card border border-border rounded-xl flex flex-col">
               <div className={`p-4 border-b border-b-border rounded-t-xl flex justify-between items-center ${col.headerColor}`}>
                 <h3 className="font-bold tracking-wide">{col.label}</h3>
-                <span className="bg-main/50 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-inner">
+                <span className="bg-gray-100 px-2.5 py-0.5 rounded-full text-xs font-bold">
                   {colTasks.length}
                 </span>
               </div>
@@ -228,7 +228,7 @@ const TaskBoard = ({ isEmbed = false, teamId: propTeamId }) => {
                     const assigneeObj = team.members?.find(m => m._id === (task.assignee?._id || task.assignee)) || (team.leader?._id === (task.assignee?._id || task.assignee) ? team.leader : null);
 
                     return (
-                      <div key={task._id} className="bg-input border border-border rounded-lg p-4 shadow-sm hover:border-primary/50 transition-colors group relative">
+                      <div key={task._id} className="bg-white border border-border rounded-lg p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:border-primary/50 transition-colors group relative">
                         <div className="flex justify-between items-start mb-2">
                           <h4 className="font-bold text-text-primary pr-12 leading-tight">{task.title}</h4>
                           <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${getPriorityColor(task.priority)} absolute right-4 top-4`}>
@@ -264,7 +264,7 @@ const TaskBoard = ({ isEmbed = false, teamId: propTeamId }) => {
                             <select
                               value={task.status}
                               onChange={(e) => handleStatusChange(task._id, e.target.value)}
-                              className="text-xs bg-main border border-border rounded px-2 py-1 text-text-primary focus:outline-none focus:border-primary cursor-pointer appearance-none"
+                              className="text-xs bg-white hover:bg-gray-50 border border-border rounded px-2.5 py-1 text-text-primary focus:outline-none focus:border-primary cursor-pointer"
                             >
                               <option value="todo">TODO</option>
                               <option value="in_progress">IN PROGRESS</option>

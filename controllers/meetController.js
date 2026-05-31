@@ -42,6 +42,15 @@ const scheduleMeet = asyncHandler(async (req, res) => {
     participants: [],
   });
 
+  console.log(`[MEET CREATION] New meeting document details:
+  - _id: ${meet._id}
+  - roomId: ${meet.roomId}
+  - teamId: ${meet.teamId}
+  - status: ${meet.status}
+  - createdAt: ${meet.createdAt}
+  - startedAt: ${meet.startedAt}
+  - endedAt: ${meet.endedAt}`);
+
   // Notify other team members
   for (const member of team.members) {
     if (member.userId.toString() !== userId.toString()) {
@@ -67,6 +76,18 @@ const getTeamMeets = asyncHandler(async (req, res) => {
   const meets = await Meet.find({ teamId })
     .populate("createdBy", "name email")
     .sort({ scheduledAt: -1 });
+
+  console.log(`[MEET FETCH] Fetched ${meets.length} meetings for teamId: ${teamId}`);
+  meets.forEach((m, idx) => {
+    console.log(`[MEET FETCH - ITEM ${idx + 1}]
+    - _id: ${m._id}
+    - roomId: ${m.roomId}
+    - teamId: ${m.teamId}
+    - status: ${m.status}
+    - createdAt: ${m.createdAt}
+    - startedAt: ${m.startedAt}
+    - endedAt: ${m.endedAt}`);
+  });
 
   return res.status(200).json(new ApiResponse("Meets fetched successfully", meets));
 });
@@ -131,12 +152,24 @@ const startMeet = asyncHandler(async (req, res) => {
   }
 
   meet.status = "live";
+  meet.startedAt = new Date();
+  meet.endedAt = null;
   await meet.save();
+
+  console.log(`[MEET START] Meeting started:
+  - _id: ${meet._id}
+  - roomId: ${meet.roomId}
+  - teamId: ${meet.teamId}
+  - status: ${meet.status}
+  - createdAt: ${meet.createdAt}
+  - startedAt: ${meet.startedAt}
+  - endedAt: ${meet.endedAt}`);
 
   // Socket.io emission
   const io = req.app.get("io");
   if (io) {
-    io.to(meet.teamId.toString()).emit("meet-started", meet);
+    console.log(`[SOCKET EMIT] Emitting meet-started for team room: ${meet.teamId.toString()}, roomId: ${meet.roomId}`);
+    io.to(meet.teamId.toString()).emit("meet-started", meet.toObject());
   }
 
   // Notify team members
@@ -176,12 +209,24 @@ const endMeet = asyncHandler(async (req, res) => {
   }
 
   meet.status = "ended";
+  meet.endedAt = new Date();
   await meet.save();
+
+  console.log(`[MEET END] Meeting ended:
+  - _id: ${meet._id}
+  - roomId: ${meet.roomId}
+  - teamId: ${meet.teamId}
+  - status: ${meet.status}
+  - createdAt: ${meet.createdAt}
+  - startedAt: ${meet.startedAt}
+  - endedAt: ${meet.endedAt}`);
 
   // Socket.io emission
   const io = req.app.get("io");
   if (io) {
+    console.log(`[SOCKET EMIT] Emitting meet-ended for roomId: ${roomId} and team room: ${meet.teamId.toString()}`);
     io.to(roomId).emit("meet-ended", { roomId });
+    io.to(meet.teamId.toString()).emit("meet-ended", { roomId });
   }
 
   return res.status(200).json(new ApiResponse("Meet ended successfully", {}));

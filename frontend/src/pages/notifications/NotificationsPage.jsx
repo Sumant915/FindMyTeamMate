@@ -96,17 +96,63 @@ const NotificationsPage = () => {
     }
   };
 
+  const handleAcceptConnection = async (notif) => {
+    try {
+      await axios.patch(`/connections/accept/${notif.relatedRequest}`);
+      toast.success('Connection request accepted!');
+      setNotifications(prev => prev.map(n => n._id === notif._id ? { ...n, isRead: true, message: n.message.replace('sent you a connection request', 'is now connected with you') } : n));
+      await axios.patch(`/notifications/read/${notif._id}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to accept connection request');
+    }
+  };
+
+  const handleRejectConnection = async (notif) => {
+    try {
+      await axios.patch(`/connections/reject/${notif.relatedRequest}`);
+      toast.success('Connection request declined.');
+      setNotifications(prev => prev.map(n => n._id === notif._id ? { ...n, isRead: true } : n));
+      await axios.patch(`/notifications/read/${notif._id}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to reject connection request');
+    }
+  };
+
+  const handleAcceptInvite = async (notif) => {
+    try {
+      await axios.patch(`/join-request/accept/${notif.relatedRequest}`);
+      toast.success('Successfully joined the team! 🚀');
+      setNotifications(prev => prev.map(n => n._id === notif._id ? { ...n, isRead: true, message: n.message.replace('invited you to join team', 'You have joined team') } : n));
+      await axios.patch(`/notifications/read/${notif._id}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to join team');
+    }
+  };
+
+  const handleRejectInvite = async (notif) => {
+    try {
+      await axios.patch(`/join-request/reject/${notif.relatedRequest}`);
+      toast.success('Invitation declined.');
+      setNotifications(prev => prev.map(n => n._id === notif._id ? { ...n, isRead: true } : n));
+      await axios.patch(`/notifications/read/${notif._id}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to decline invitation');
+    }
+  };
+
   const getIconForType = (type) => {
     switch (type) {
-      case 'join_interest': return <UserPlusIcon className="w-5 h-5 text-violet-400" />;
-      case 'request_accepted': return <CheckCircleIcon className="w-5 h-5 text-emerald-400" />;
-      case 'request_rejected': return <XCircleIcon className="w-5 h-5 text-rose-400" />;
-      case 'new_message': return <ChatBubbleOvalLeftIcon className="w-5 h-5 text-violet-400" />;
-      case 'team_update': return <UsersIcon className="w-5 h-5 text-sky-400" />;
-      case 'member_left': return <ArrowLeftOnRectangleIcon className="w-5 h-5 text-amber-400" />;
-      case 'hackathon_reminder': return <BellIcon className="w-5 h-5 text-amber-400" />;
-      case 'slot_filled': return <StarIcon className="w-5 h-5 text-emerald-400" />;
-      default: return <BellIcon className="w-5 h-5 text-text-muted" />;
+      case 'join_interest': return <UserPlusIcon className="w-5 h-5 text-indigo-600" />;
+      case 'request_accepted': return <CheckCircleIcon className="w-5 h-5 text-emerald-600" />;
+      case 'request_rejected': return <XCircleIcon className="w-5 h-5 text-rose-600" />;
+      case 'new_message': return <ChatBubbleOvalLeftIcon className="w-5 h-5 text-indigo-600" />;
+      case 'team_update': return <UsersIcon className="w-5 h-5 text-sky-600" />;
+      case 'member_left': return <ArrowLeftOnRectangleIcon className="w-5 h-5 text-amber-600" />;
+      case 'hackathon_reminder': return <BellIcon className="w-5 h-5 text-indigo-600" />;
+      case 'slot_filled': return <StarIcon className="w-5 h-5 text-emerald-600" />;
+      case 'connection_request': return <UserPlusIcon className="w-5 h-5 text-indigo-600" />;
+      case 'connection_accepted': return <CheckCircleIcon className="w-5 h-5 text-emerald-600" />;
+      default: return <BellIcon className="w-5 h-5 text-slate-600" />;
     }
   };
 
@@ -114,7 +160,7 @@ const NotificationsPage = () => {
     if (activeTab === 'All') return notifications;
     if (activeTab === 'Unread') return notifications.filter(n => !n.isRead);
     if (activeTab === 'Team') return notifications.filter(n => ['team_update', 'member_left', 'new_message', 'slot_filled'].includes(n.type));
-    if (activeTab === 'Requests') return notifications.filter(n => ['join_interest', 'request_accepted', 'request_rejected'].includes(n.type));
+    if (activeTab === 'Requests') return notifications.filter(n => ['join_interest', 'request_accepted', 'request_rejected', 'connection_request', 'connection_accepted'].includes(n.type));
     if (activeTab === 'Hackathons') return notifications.filter(n => ['hackathon_reminder'].includes(n.type));
     return notifications;
   };
@@ -125,18 +171,14 @@ const NotificationsPage = () => {
   if (loading) return <div className="flex justify-center items-center h-screen"><LoadingSpinner /></div>;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[calc(100vh-4rem)] space-y-8 animate-fade-in font-sans relative overflow-hidden">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[calc(100vh-4rem)] space-y-8 animate-fade-in font-sans relative">
       
-      {/* Ambient background flares */}
-      <div className="absolute top-[-20%] left-[-10%] w-[40%] h-[40%] bg-violet-600/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[40%] h-[40%] bg-indigo-600/5 rounded-full blur-[120px] pointer-events-none" />
-
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#232329] pb-6 relative z-10">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-border pb-6 relative z-10">
         <div className="flex items-center gap-3">
-          <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">Notifications</h1>
+          <h1 className="font-display font-black text-2xl sm:text-3xl text-text-primary tracking-tight">Notifications</h1>
           {unreadCount > 0 && (
-            <span className="bg-gradient-to-r from-violet-600 to-indigo-600 shadow-lg text-white font-extrabold text-[11px] px-2.5 py-0.5 rounded-full shadow-violet-500/10 tracking-wider">
+            <span className="bg-indigo-50 border border-indigo-100 text-primary font-bold text-[10px] px-2.5 py-0.5 rounded-full tracking-wider">
               {unreadCount} UNREAD
             </span>
           )}
@@ -144,7 +186,7 @@ const NotificationsPage = () => {
         {unreadCount > 0 && (
           <button
             onClick={handleMarkAllRead}
-            className="text-xs font-bold text-white bg-[#1e1e24] hover:bg-[#25252d] border border-[#2c2c35] hover:border-violet-500/30 px-4 py-2.5 rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5"
+            className="btn-secondary text-xs py-2 shadow-sm flex items-center justify-center gap-1.5"
           >
             <span>✔</span> Mark all read
           </button>
@@ -152,15 +194,15 @@ const NotificationsPage = () => {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-[#232329] mb-6 flex overflow-x-auto scrollbar-hide relative z-10">
+      <div className="border-b border-border mb-6 flex overflow-x-auto scrollbar-hide relative z-10">
         {['All', 'Unread', 'Team', 'Requests', 'Hackathons'].map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`py-3 px-6 border-b-2 font-bold text-sm transition-all whitespace-nowrap ${
               activeTab === tab
-                ? 'border-violet-500 text-violet-400'
-                : 'border-transparent text-text-muted hover:text-text-primary hover:border-[#232329]'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-text-muted hover:text-text-primary hover:border-border'
             }`}
           >
             {tab}
@@ -169,39 +211,75 @@ const NotificationsPage = () => {
       </div>
 
       {/* List */}
-      <div className="glass-card bg-[#141417]/85 border border-[#232329] rounded-2xl shadow-xl overflow-hidden min-h-[400px] relative z-10">
+      <div className="glass-card bg-white border border-border rounded-xl shadow-sm overflow-hidden min-h-[400px] relative z-10">
         {filtered.length > 0 ? (
-          <div className="divide-y divide-[#232329]">
+          <div className="divide-y divide-border">
             {filtered.map(notif => (
               <div 
                 key={notif._id} 
                 onClick={() => handleNotificationClick(notif)}
-                className={`p-5 flex gap-4 cursor-pointer hover:bg-[#1a1a22]/50 transition-colors group relative items-start ${
-                  !notif.isRead ? 'bg-violet-500/5' : ''
+                className={`p-5 flex gap-4 cursor-pointer hover:bg-slate-50/50 transition-colors group relative items-start ${
+                  !notif.isRead ? 'bg-indigo-50/30' : ''
                 }`}
               >
                 {!notif.isRead && (
-                  <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-violet-500"></div>
+                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
                 )}
                 
-                <div className="flex-shrink-0 bg-[#1a1a20] border border-[#2c2c35] p-2.5 rounded-xl group-hover:border-violet-500/20 transition-all shadow-sm">
+                <div className="flex-shrink-0 bg-indigo-50 border border-indigo-100/40 p-2.5 rounded-xl transition-all shadow-sm">
                   {getIconForType(notif.type)}
                 </div>
                 
                 <div className="flex-1 min-w-0 pr-8">
-                  <p className={`text-xs text-text-muted font-bold uppercase tracking-wider mb-1 flex items-center gap-2`}>
+                  <p className={`text-[10px] text-text-muted font-extrabold uppercase tracking-wider mb-1 flex items-center gap-2`}>
                     <span>{notif.type?.replace(/_/g, ' ')}</span>
-                    <span className="text-[10px] text-[#2c2c35] font-black">•</span>
+                    <span className="text-[10px] text-border font-black">•</span>
                     <span className="text-[10px] font-normal normal-case">{formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true })}</span>
                   </p>
-                  <p className={`text-sm text-text-muted leading-relaxed ${!notif.isRead ? 'font-bold text-white' : 'font-medium'}`}>
+                  <p className={`text-sm text-text-muted leading-relaxed ${!notif.isRead ? 'font-bold text-text-primary' : 'font-medium'}`}>
                     {notif.message}
                   </p>
-                </div>
+                  
+                  {/* Connection request unread action panel */}
+                  {notif.type === 'connection_request' && !notif.isRead && (
+                    <div className="flex gap-2 mt-3" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => handleAcceptConnection(notif)}
+                        className="btn-primary py-1.5 text-xs font-bold shadow-sm"
+                      >
+                        Accept Request
+                      </button>
+                      <button
+                        onClick={() => handleRejectConnection(notif)}
+                        className="btn-secondary py-1.5 text-xs text-text-muted"
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  )}
 
+                  {/* Team invitation unread action panel */}
+                  {notif.type === 'join_interest' && notif.message.includes('invited you') && !notif.isRead && (
+                    <div className="flex gap-2 mt-3" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => handleAcceptInvite(notif)}
+                        className="btn-primary py-1.5 text-xs font-bold shadow-sm"
+                      >
+                        Accept Invite
+                      </button>
+                      <button
+                        onClick={() => handleRejectInvite(notif)}
+                        className="btn-secondary py-1.5 text-xs text-text-muted"
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  )}
+                </div>
+ 
                 <button 
                   onClick={(e) => handleDelete(e, notif._id)}
-                  className="opacity-0 group-hover:opacity-100 p-2 text-text-muted hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 rounded-xl transition-all absolute right-4 top-1/2 -translate-y-1/2"
+                  className="opacity-0 group-hover:opacity-100 p-2 text-text-muted hover:text-danger hover:bg-red-50 border border-transparent hover:border-red-100 rounded-xl transition-all absolute right-4 top-1/2 -translate-y-1/2"
                 >
                   <XMarkIcon className="w-4 h-4" />
                 </button>
@@ -221,8 +299,11 @@ const NotificationsPage = () => {
       
       {filtered.length > 0 && (
         <div className="mt-6 text-center relative z-10">
-          <button className="text-xs font-bold text-violet-400 hover:text-violet-300 transition-all py-2.5 px-5 rounded-xl bg-[#1e1e24] hover:bg-[#25252d] border border-[#2c2c35] hover:border-violet-500/20 shadow-md">
-            Load More Notifications
+          <button 
+            onClick={fetchNotifications}
+            className="btn-secondary text-xs shadow-sm py-2.5 px-5"
+          >
+            Refresh Notifications
           </button>
         </div>
       )}

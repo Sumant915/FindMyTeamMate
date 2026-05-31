@@ -5,7 +5,7 @@ const ApiError = require("../utils/apiError");
 
 const isTeamLeader = async (req, res, next) => {
   try {
-    let teamId = req.params.teamId || req.body.teamId;
+    let teamId = req.params?.teamId || (req.body ? req.body.teamId : null);
 
     // Resolve teamId from params.id if teamId is not directly provided
     if (!teamId && req.params.id) {

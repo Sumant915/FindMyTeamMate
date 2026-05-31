@@ -44,19 +44,26 @@ const TeamChat = ({ isEmbed = false, teamId: propTeamId }) => {
   useEffect(() => {
     if (!socket || !teamId) return;
 
-    socket.emit("join_room", teamId);
+    // Join team chat room using correct event name and payload structure
+    socket.emit("join_team_chat", { teamId });
 
     const handleNewMessage = (message) => {
-      if (message.teamId === teamId) {
-        setMessages((prev) => [...prev, message]);
+      const msgTeamId = message?.team?._id || message?.team || message?.teamId;
+      if (msgTeamId && String(msgTeamId).trim().toLowerCase() === String(teamId).trim().toLowerCase()) {
+        setMessages((prev) => {
+          // Avoid duplicate renders if the message is already in state
+          if (prev.some((m) => m._id === message._id)) return prev;
+          return [...prev, message];
+        });
       }
     };
 
-    socket.on("receive_message", handleNewMessage);
+    // Listen to the correct backend broadcast event name
+    socket.on("new_team_message", handleNewMessage);
 
     return () => {
-      socket.emit("leave_room", teamId);
-      socket.off("receive_message", handleNewMessage);
+      socket.emit("leave_team_chat", { teamId });
+      socket.off("new_team_message", handleNewMessage);
     };
   }, [socket, teamId]);
 
@@ -69,12 +76,10 @@ const TeamChat = ({ isEmbed = false, teamId: propTeamId }) => {
     if (!newMessage.trim()) return;
 
     try {
-      const res = await axios.post(`/message/send/${teamId}`, {
-        content: newMessage,
+      // Send content under 'message' key to match backend service/schema validation
+      await axios.post(`/message/send/${teamId}`, {
+        message: newMessage,
       });
-      // Emitted message is handled via socket listener as well
-      const sentMsg = res.data?.data || res.data;
-      socket.emit("send_message", { ...sentMsg, teamId });
       setNewMessage("");
     } catch (err) {
       toast.error("Failed to send message");
@@ -93,7 +98,7 @@ const TeamChat = ({ isEmbed = false, teamId: propTeamId }) => {
     <div className={isEmbed ? "flex flex-col h-full w-full overflow-hidden" : "flex flex-col h-[calc(100vh-4rem)] max-w-6xl mx-auto px-4 py-6"}>
       <div className={`flex-1 flex flex-col overflow-hidden ${isEmbed ? "" : "rounded-xl border border-border bg-card shadow-sm"}`}>
         {/* Header */}
-        <div className="px-6 py-4 border-b border-border bg-[#141414] flex justify-between items-center shrink-0">
+        <div className="px-6 py-4 border-b border-border bg-card flex justify-between items-center shrink-0">
           <div>
             <h2 className="text-lg font-bold text-text-primary">💬 {team?.teamName || team?.name} Lounge</h2>
             <p className="text-xs text-text-muted">Chat with your hackathon squad members in real-time</p>
@@ -110,7 +115,7 @@ const TeamChat = ({ isEmbed = false, teamId: propTeamId }) => {
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-[#121212]">
+        <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-card">
           {messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-text-muted space-y-2">
               <span className="text-4xl">👋</span>
@@ -127,7 +132,7 @@ const TeamChat = ({ isEmbed = false, teamId: propTeamId }) => {
                         {msg.senderName || msg.sender?.name || "Teammate"}
                       </p>
                     )}
-                    <p className="text-sm break-words">{msg.content}</p>
+                    <p className="text-sm break-words">{msg.message || msg.content}</p>
                     <p className="text-[9px] text-right mt-1 opacity-70">
                       {new Date(msg.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
@@ -140,7 +145,7 @@ const TeamChat = ({ isEmbed = false, teamId: propTeamId }) => {
         </div>
 
         {/* Input area */}
-        <form onSubmit={handleSend} className="p-4 border-t border-border bg-[#141414] flex gap-3 shrink-0">
+        <form onSubmit={handleSend} className="p-4 border-t border-border bg-card flex gap-3 shrink-0">
           <input
             type="text"
             value={newMessage}

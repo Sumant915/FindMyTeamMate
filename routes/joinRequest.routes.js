@@ -25,11 +25,11 @@ router.get("/incoming", authMiddleware, getIncomingRequests);
 // Withdraw a pending request (sender only)
 router.patch("/withdraw/:id", authMiddleware, withdrawRequest);
 
-// Accept a request (leader only)
-router.patch("/accept/:id", authMiddleware, isTeamLeader, acceptRequest);
+// Accept a request (leader only, or candidate if invite)
+router.patch("/accept/:id", authMiddleware, acceptRequest);
 
-// Reject a request (leader only)
-router.patch("/reject/:id", authMiddleware, isTeamLeader, rejectRequest);
+// Reject a request (leader only, or candidate if invite)
+router.patch("/reject/:id", authMiddleware, rejectRequest);
 
 // Get a single request by ID
 router.get("/:id", authMiddleware, getRequestById);

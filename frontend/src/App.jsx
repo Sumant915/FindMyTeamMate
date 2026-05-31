@@ -24,6 +24,10 @@ import MeetRoom from "./pages/meet/MeetRoom";
 import AIMatch from "./pages/ai/AIMatch";
 import IdeaValidator from "./pages/ai/IdeaValidator";
 import SkillGap from "./pages/ai/SkillGap";
+import DiscoverMatches from "./pages/discoverMatches/DiscoverMatches";
+import LandingPage from "./pages/landing/LandingPage";
+
+import Sidebar from "./components/Sidebar";
 
 // Route root redirect depending on Auth State
 const RootRedirect = () => {
@@ -35,11 +39,19 @@ const RootRedirect = () => {
 const ProtectedLayout = () => {
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-main flex flex-col text-text-primary font-sans">
-        <Navbar />
-        <main className="flex-1 w-full">
-          <Outlet />
-        </main>
+      <div className="min-h-screen bg-main flex text-text-primary font-sans">
+        {/* Sidebar on desktop */}
+        <div className="hidden md:block">
+          <Sidebar />
+        </div>
+        
+        {/* Main Content Area */}
+        <div className="flex-1 min-h-screen flex flex-col md:pl-64">
+          <Navbar />
+          <main className="flex-1 w-full">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </ProtectedRoute>
   );
@@ -54,22 +66,23 @@ const App = () => {
           position="top-right"
           toastOptions={{
             style: {
-              background: "#1a1a1a",
-              color: "#f1f5f9",
-              border: "1px solid #2e2e2e",
-              borderRadius: "8px",
+              background: "#ffffff",
+              color: "#111827",
+              border: "1px solid #e5e7eb",
+              borderRadius: "12px",
               fontSize: "14px",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
             },
             success: {
               iconTheme: {
-                primary: "#22c55e",
-                secondary: "#1a1a1a",
+                primary: "#16a34a",
+                secondary: "#ffffff",
               },
             },
             error: {
               iconTheme: {
-                primary: "#ef4444",
-                secondary: "#1a1a1a",
+                primary: "#dc2626",
+                secondary: "#ffffff",
               },
             },
           }}
@@ -77,7 +90,7 @@ const App = () => {
         
         <Routes>
           {/* Public / Redirect Routes */}
-          <Route path="/" element={<RootRedirect />} />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile/:username" element={<PublicProfile />} />
@@ -100,6 +113,7 @@ const App = () => {
             <Route path="/ai/match/:teamId" element={<AIMatch />} />
             <Route path="/ai/validate/:teamId" element={<IdeaValidator />} />
             <Route path="/ai/skill-gap/:teamId" element={<SkillGap />} />
+            <Route path="/discover-matches" element={<DiscoverMatches />} />
             <Route path="/notifications" element={<NotificationsPage />} />
           </Route>
 

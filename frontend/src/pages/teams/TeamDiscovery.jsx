@@ -113,25 +113,21 @@ const TeamDiscovery = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in font-sans relative overflow-hidden">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in font-sans relative">
       
-      {/* Visual neon backdrops */}
-      <div className="absolute top-[-20%] left-[-10%] w-[40%] h-[40%] bg-violet-600/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[40%] h-[40%] bg-indigo-600/5 rounded-full blur-[120px] pointer-events-none" />
-
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#232329] pb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-border/80 pb-6">
         <div>
-          <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
+          <h1 className="font-display font-black text-2xl sm:text-3xl text-gray-900 tracking-tight">
             Find Your Hackathon Team
           </h1>
-          <p className="text-sm text-text-muted mt-1 font-medium">
+          <p className="text-sm text-gray-500 mt-1 font-semibold">
             Discover active builder squads seeking specific engineering specialties and roles.
           </p>
         </div>
         <Link 
           to="/teams/create" 
-          className="btn-primary text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-violet-500/10 flex items-center justify-center gap-1.5 shrink-0"
+          className="btn-primary text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-1.5 shrink-0"
         >
           <span>➕</span>
           <span>Create Team</span>
@@ -139,12 +135,12 @@ const TeamDiscovery = () => {
       </div>
 
       {/* Filters Bar */}
-      <div className="glass-card bg-[#141417]/85 border border-[#232329] p-5 backdrop-blur-md shadow-lg rounded-2xl">
+      <div className="bg-white border border-border p-5 shadow-sm rounded-2xl">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           
           {/* Search Input */}
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-sm select-none">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm select-none">
               🔍
             </span>
             <input
@@ -152,7 +148,7 @@ const TeamDiscovery = () => {
               placeholder="Search by team name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#16161a] border border-[#232329] rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-text-muted/40 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 font-medium transition-all"
+              className="w-full bg-white border border-border rounded-xl pl-12 pr-4 py-2.5 text-xs text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10 font-bold transition-all"
             />
           </div>
           
@@ -161,14 +157,14 @@ const TeamDiscovery = () => {
             <select
               value={selectedHackathon}
               onChange={(e) => setSelectedHackathon(e.target.value)}
-              className="w-full bg-[#16161a] border border-[#232329] rounded-xl pl-4 pr-10 py-2.5 text-sm text-white outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 font-medium transition-all appearance-none cursor-pointer"
+              className="w-full bg-white border border-border rounded-xl pl-4 pr-10 py-2.5 text-xs text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 font-bold transition-all appearance-none cursor-pointer"
             >
               <option value="">All Hackathons</option>
               {hackathons.map(h => (
                 <option key={h._id} value={h._id}>{h.name}</option>
               ))}
             </select>
-            <svg className="w-4 h-4 text-text-muted absolute right-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <svg className="w-4 h-4 text-gray-400 absolute right-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
@@ -178,7 +174,7 @@ const TeamDiscovery = () => {
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="w-full bg-[#16161a] border border-[#232329] rounded-xl pl-4 pr-10 py-2.5 text-sm text-white outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 font-medium transition-all appearance-none cursor-pointer"
+              className="w-full bg-white border border-border rounded-xl pl-4 pr-10 py-2.5 text-xs text-gray-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 font-bold transition-all appearance-none cursor-pointer"
             >
               <option value="">All Specialties</option>
               <option value="frontend">Frontend Experts</option>
@@ -187,14 +183,14 @@ const TeamDiscovery = () => {
               <option value="design">UI/UX Designers</option>
               <option value="ai">AI / ML Coders</option>
             </select>
-            <svg className="w-4 h-4 text-text-muted absolute right-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+            <svg className="w-4 h-4 text-gray-400 absolute right-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
 
           {/* Location Filter */}
           <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted text-sm select-none">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm select-none">
               📍
             </span>
             <input
@@ -202,7 +198,7 @@ const TeamDiscovery = () => {
               placeholder="Location or 'Remote'"
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}
-              className="w-full bg-[#16161a] border border-[#232329] rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-text-muted/40 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 font-medium transition-all"
+              className="w-full bg-white border border-border rounded-xl pl-12 pr-4 py-2.5 text-xs text-gray-900 placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/10 font-bold transition-all"
             />
           </div>
 
@@ -211,7 +207,7 @@ const TeamDiscovery = () => {
 
       {/* Teams Grid */}
       {loading ? (
-        <div className="flex justify-center items-center h-64 bg-[#0c0c0e]">
+        <div className="flex justify-center items-center h-64">
           <LoadingSpinner />
         </div>
       ) : filteredTeams.length > 0 ? (
@@ -227,7 +223,7 @@ const TeamDiscovery = () => {
           ))}
         </div>
       ) : (
-        <div className="glass-card bg-[#141417]/85 border border-[#232329] p-12 text-center rounded-2xl shadow-sm">
+        <div className="bg-white border border-border p-12 text-center rounded-2xl shadow-sm">
           <EmptyState 
             icon={<span className="text-4xl block mb-2 select-none">👥</span>}
             title="No squads match your filters"
@@ -242,53 +238,53 @@ const TeamDiscovery = () => {
         {selectedTeam && (
           <div className="space-y-5 font-sans">
             <div>
-              <p className="text-xs text-text-muted font-bold uppercase tracking-wider mb-1">Selected Squad</p>
-              <p className="font-bold text-lg text-white tracking-tight">{selectedTeam.teamName || selectedTeam.name}</p>
+              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">Selected Squad</p>
+              <p className="font-extrabold text-base text-gray-900 tracking-tight leading-snug">{selectedTeam.teamName || selectedTeam.name}</p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-text-muted uppercase tracking-wider">Choose Desired Role</label>
+              <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Choose Desired Role</label>
               <div className="relative flex items-center">
                 <select
                   value={applyRole}
                   onChange={(e) => setApplyRole(e.target.value)}
-                  className="w-full bg-[#16161a] border border-[#232329] rounded-xl pl-4 pr-10 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-all font-medium appearance-none cursor-pointer"
+                  className="w-full bg-white border border-border rounded-xl pl-4 pr-10 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-primary transition-all font-bold appearance-none cursor-pointer"
                 >
                   {selectedTeam.openSlots?.filter(slot => !(slot.filled || slot.isFilled)).map((slot, idx) => (
                     <option key={idx} value={slot.role}>{slot.role}</option>
                   ))}
                 </select>
-                <svg className="w-4 h-4 text-text-muted absolute right-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <svg className="w-4 h-4 text-gray-400 absolute right-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-text-muted uppercase tracking-wider">Cover Note / Message (Optional)</label>
+              <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Cover Note / Message (Optional)</label>
               <textarea
                 value={applyMessage}
                 onChange={(e) => setApplyMessage(e.target.value)}
                 maxLength={300}
                 rows={4}
                 placeholder="Briefly state your competencies and why you are a good fit for this squad..."
-                className="w-full bg-[#16161a] border border-[#232329] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500 transition-all font-medium resize-none"
+                className="w-full bg-white border border-border rounded-xl px-4 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-primary transition-all font-semibold resize-none"
               ></textarea>
-              <p className="text-[10px] text-text-muted text-right mt-1 font-bold">{applyMessage.length}/300 chars</p>
+              <p className="text-[10px] text-gray-400 text-right mt-1 font-bold">{applyMessage.length}/300 chars</p>
             </div>
 
-            <div className="pt-4 flex justify-end gap-3 border-t border-[#232329]">
+            <div className="pt-4 flex justify-end gap-3 border-t border-border">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="btn-secondary px-5 py-2 text-xs rounded-xl font-bold"
+                className="btn-outline px-5 py-2.5 text-xs font-bold"
               >
                 Cancel
               </button>
               <button
                 onClick={submitInterest}
                 disabled={submittingInterest}
-                className="btn-primary px-5 py-2 text-xs rounded-xl font-bold shadow-md shadow-violet-500/10"
+                className="btn-primary px-5 py-2.5 text-xs font-bold shadow-sm"
               >
                 {submittingInterest ? 'Submitting...' : 'Submit Interest 🚀'}
               </button>

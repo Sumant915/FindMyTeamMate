@@ -93,17 +93,17 @@ Logger.info("Socket.io initialized with CORS configuration");
 // PEERJS UPGRADE HANDLER
 // ==========================================
 
-const peerServer = app.get("peerServer");
-if (peerServer && peerServer._wss) {
-  server.on("upgrade", (request, socket, head) => {
-    if (request.url.startsWith("/peerjs")) {
-      peerServer._wss.handleUpgrade(request, socket, head, (client) => {
-        peerServer._wss.emit("connection", client, request);
+server.on("upgrade", (request, socket, head) => {
+  if (request.url.startsWith("/peerjs")) {
+    const activePeerServer = app.get("peerServer");
+    if (activePeerServer && activePeerServer._wss) {
+      activePeerServer._wss.handleUpgrade(request, socket, head, (client) => {
+        activePeerServer._wss.emit("connection", client, request);
       });
     }
-  });
-  Logger.info("PeerJS WebSocket upgrade handler registered");
-}
+  }
+});
+Logger.info("PeerJS WebSocket upgrade handler registered unconditionally");
 
 // ==========================================
 // SOCKET.IO CONNECTION HANDLER

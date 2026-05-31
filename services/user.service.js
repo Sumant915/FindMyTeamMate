@@ -41,13 +41,56 @@ let getAllUsersService = async () => {
 };
 
 let getSingleUserService = async (userId) => {
-  let user = await userModel.findById(userId).select("-password -refreshToken");
+  const mongoose = require("mongoose");
+  const ScoreModel = require("../models/score.model");
+  let user;
+
+  if (mongoose.Types.ObjectId.isValid(userId)) {
+    user = await userModel.findById(userId).select("-password -refreshToken");
+  }
+
+  if (!user) {
+    // Try to search by name slug (replacing underscore with space)
+    const normalizedName = String(userId).replace(/_/g, " ");
+    user = await userModel.findOne({
+      $or: [
+        { name: { $regex: new RegExp("^" + normalizedName + "$", "i") } },
+        { email: String(userId).toLowerCase() }
+      ]
+    }).select("-password -refreshToken");
+  }
 
   if (!user) {
     throw new ApiError(404, "User not found");
   }
 
-  return user;
+  // Convert to plain JS object so we can safely attach fields
+  const userObj = user.toObject();
+
+  // Retrieve platform Score document for this user
+  const scoreDoc = await ScoreModel.findOne({ userId: user._id });
+  if (scoreDoc) {
+    userObj.score = scoreDoc.toObject();
+  } else {
+    // Return direct mapping to the User's actual database schema scores
+    userObj.score = {
+      totalScore: user.scores?.total || 0,
+      githubData: { repos: 0, commits: 0, stars: 0, prs: 0 },
+      leetcodeData: { solved: 0, hardSolved: 0, rating: 0 },
+      cfData: { rating: user.scores?.cf || 0, rank: "" },
+      deployedProjects: [],
+      roleScores: {
+        frontend: user.scores?.frontend || 0,
+        backend: user.scores?.backend || 0,
+        fullstack: user.scores?.fullstack || 0,
+        dsa: user.scores?.dsa || 0,
+        ai: user.scores?.ai || 0,
+        design: user.scores?.design || 0,
+      }
+    };
+  }
+
+  return userObj;
 };
 
 let exploreUsersService = async (query) => {

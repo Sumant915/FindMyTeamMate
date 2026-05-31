@@ -55,33 +55,33 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#0c0c0e] relative overflow-hidden font-sans">
-      {/* Neon Purple/Indigo Orb Backdrops */}
-      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-violet-600/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen flex flex-col justify-between bg-[#F8FAFC] relative overflow-hidden font-sans">
+      {/* Subtle orbs */}
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Clean Navbar */}
-      <header className="px-8 py-5 flex items-center justify-between z-10 shrink-0">
+      <header className="px-8 py-5 flex items-center justify-between z-10 shrink-0 border-b border-[#E5E7EB]/50 bg-white/50 backdrop-blur-sm">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-violet-600/20">
+          <div className="w-8 h-8 rounded-lg bg-[#4F46E5] flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-indigo-600/20">
             P
           </div>
-          <span className="font-display font-bold text-lg tracking-tight text-white">
-            ProvenStack <span className="text-gradient">Hub</span>
+          <span className="font-display font-bold text-lg tracking-tight text-[#0F172A]">
+            ProvenStack <span className="text-[#4F46E5]">Hub</span>
           </span>
         </div>
       </header>
 
       {/* Main card viewport */}
       <main className="flex-1 flex justify-center items-center px-4 py-8 z-10 shrink-0">
-        <div className="w-full max-w-md glass-card p-8 sm:p-10 border border-[#232329] bg-[#141417]/85 backdrop-blur-md shadow-2xl transition-all duration-300">
+        <div className="w-full max-w-[420px] bg-white border border-[#E5E7EB] rounded-2xl p-8 sm:p-10 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05),0_2px_4px_-1px_rgba(0,0,0,0.02)] transition-all duration-300">
           
           {/* Header */}
           <div className="text-center space-y-2 mb-6">
-            <h2 className="font-display font-extrabold text-2xl text-white tracking-tight">
+            <h2 className="font-display font-extrabold text-2xl text-[#0F172A] tracking-tight">
               Welcome Back
             </h2>
-            <p className="text-xs text-text-muted font-medium">
+            <p className="text-xs text-[#64748B] font-medium leading-relaxed">
               Log in to sync with your hackathon teammates and projects
             </p>
           </div>
@@ -90,11 +90,11 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Address */}
             <div className="space-y-1.5">
-              <label htmlFor="email" className="block text-[10px] font-bold uppercase tracking-wider text-text-muted">
+              <label htmlFor="email" className="block text-xs font-semibold text-[#374151]">
                 Email Address
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted text-sm">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] text-sm select-none">
                   ✉️
                 </span>
                 <input
@@ -102,7 +102,7 @@ const Login = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#232329] bg-[#16161a] text-sm text-white placeholder-text-muted/40 shadow-inner outline-none transition-all duration-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 font-medium"
+                  className="w-full pl-12 pr-4 py-2.5 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#111827] placeholder-[#9CA3AF] outline-none transition-all duration-200 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-500/10 font-medium"
                   placeholder="you@example.com"
                 />
               </div>
@@ -111,12 +111,12 @@ const Login = () => {
             {/* Password */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label htmlFor="password" className="block text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                <label htmlFor="password" className="block text-xs font-semibold text-[#374151]">
                   Password
                 </label>
               </div>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted text-sm">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF] text-sm select-none">
                   🔒
                 </span>
                 <input
@@ -124,7 +124,7 @@ const Login = () => {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-12 py-2.5 rounded-xl border border-[#232329] bg-[#16161a] text-sm text-white placeholder-text-muted/40 shadow-inner outline-none transition-all duration-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 font-medium"
+                  className="w-full pl-12 pr-12 py-2.5 rounded-lg border border-[#D1D5DB] bg-white text-sm text-[#111827] placeholder-[#9CA3AF] outline-none transition-all duration-200 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-500/10 font-medium"
                   placeholder="••••••••"
                 />
                 
@@ -132,7 +132,7 @@ const Login = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-4 text-[10px] font-bold text-text-muted hover:text-white transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center text-[10px] font-bold text-[#6B7280] hover:text-[#4F46E5] transition-colors"
                 >
                   {showPassword ? "HIDE" : "SHOW"}
                 </button>
@@ -143,7 +143,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full btn-primary py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 mt-6 shadow-lg shadow-violet-500/10"
+              className="w-full py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 mt-6 bg-[#4F46E5] hover:bg-[#4338CA] text-white transition-all duration-200 border border-[#4F46E5] shadow-sm active:scale-[0.98] disabled:opacity-50"
             >
               {isSubmitting ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
@@ -158,18 +158,18 @@ const Login = () => {
 
           {/* Divider */}
           <div className="relative flex py-4 items-center">
-            <div className="flex-grow border-t border-[#232329]"></div>
-            <span className="flex-shrink mx-4 text-[9px] font-bold uppercase tracking-widest text-text-muted/50 select-none">
+            <div className="flex-grow border-t border-[#E5E7EB]"></div>
+            <span className="flex-shrink mx-4 text-[10px] font-bold uppercase tracking-widest text-[#6B7280] select-none">
               or continue with
             </span>
-            <div className="flex-grow border-t border-[#232329]"></div>
+            <div className="flex-grow border-t border-[#E5E7EB]"></div>
           </div>
 
           {/* Google OAuth Button */}
           <button
             type="button"
             onClick={handleGoogleOAuth}
-            className="w-full btn-secondary py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 bg-white text-[#374151] border border-[#D1D5DB] hover:bg-[#F8FAFC] transition-colors shadow-sm active:scale-[0.98]"
           >
             {/* Flat Google Icon */}
             <svg className="h-4 w-4 mr-1" viewBox="0 0 24 24">
@@ -194,11 +194,11 @@ const Login = () => {
           </button>
 
           {/* Footer Link */}
-          <p className="text-center text-xs text-text-muted mt-6">
+          <p className="text-center text-xs text-[#64748B] mt-6">
             Don't have an account?{" "}
             <Link
               to="/register"
-              className="font-semibold text-primary hover:underline transition-colors font-sans"
+              className="font-semibold text-[#4F46E5] hover:underline transition-colors font-sans"
             >
               Create an Account
             </Link>
@@ -208,7 +208,7 @@ const Login = () => {
       </main>
 
       {/* Footer */}
-      <footer className="py-4 text-center text-[10px] text-text-muted z-10 shrink-0 select-none">
+      <footer className="py-4 text-center text-[10px] text-[#64748B] z-10 shrink-0 select-none border-t border-[#E5E7EB]/50 bg-white/30 backdrop-blur-sm">
         <p>© 2026 ProvenStack Platform. All rights reserved.</p>
       </footer>
     </div>

@@ -22,6 +22,8 @@ const notificationSchema = new mongoose.Schema(
         "member_left",
         "hackathon_reminder",
         "slot_filled",
+        "connection_request",
+        "connection_accepted",
       ],
       required: true,
     },

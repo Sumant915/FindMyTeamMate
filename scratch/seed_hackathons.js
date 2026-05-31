@@ -4,7 +4,7 @@ const HackathonModel = require("../models/hackathon.model");
 
 const seedHackathons = async () => {
   try {
-    const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/provenstack";
+    const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/FIND_MY_TEAM";
     await mongoose.connect(mongoUri);
     console.log("Connected to MongoDB successfully");
 

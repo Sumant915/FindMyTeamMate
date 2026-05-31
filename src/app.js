@@ -36,6 +36,8 @@ const meetRoutes = require("../routes/meet.routes");
 const summaryRoutes = require("../routes/chatSummary.routes");
 const aiMatchRoutes = require("../routes/aiMatch.routes");
 const healthRoutes = require("../routes/health.routes");
+const discoverMatchesRoutes = require("../routes/discoverMatches.routes");
+const connectionRoutes = require("../routes/connection.routes");
 
 const app = express();
 
@@ -137,6 +139,8 @@ app.use("/api/v1/tasks", taskRoutes);
 app.use("/api/v1/meet", meetRoutes);
 app.use("/api/v1/summary", summaryRoutes);
 app.use("/api/v1/ai", aiMatchRoutes);
+app.use("/api/v1/discover-matches", discoverMatchesRoutes);
+app.use("/api/v1/connections", connectionRoutes);
 
 // Keep old routes for backward compatibility (without /v1)
 app.use("/api/auth", authRoutes);
@@ -153,6 +157,8 @@ app.use("/api/tasks", taskRoutes);
 app.use("/api/meet", meetRoutes);
 app.use("/api/summary", summaryRoutes);
 app.use("/api/ai", aiMatchRoutes);
+app.use("/api/discover-matches", discoverMatchesRoutes);
+app.use("/api/connections", connectionRoutes);
 
 // ==========================================
 // 404 & ERROR HANDLING MIDDLEWARE

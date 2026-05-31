@@ -36,6 +36,10 @@ const joinRequestSchema = new mongoose.Schema(
     rejectionReason: {
       type: String,
     },
+    isInvite: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

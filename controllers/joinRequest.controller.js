@@ -15,7 +15,7 @@ const {
 
 // POST /api/join-request/send
 const sendJoinRequest = asyncHandler(async (req, res) => {
-  const { teamId, appliedRole, message } = req.body;
+  const { teamId, appliedRole, message, isInvite, candidateId } = req.body;
   const userId = req.user._id;
 
   if (!teamId || !appliedRole) {
@@ -24,7 +24,7 @@ const sendJoinRequest = asyncHandler(async (req, res) => {
 
   // Check if user is blacklisted
   if (req.user.isBlacklisted) {
-    throw new ApiError(403, "You are blacklisted and cannot send join requests");
+    throw new ApiError(403, "You are blacklisted and cannot send requests");
   }
 
   const team = await Team.findById(teamId);
@@ -32,31 +32,43 @@ const sendJoinRequest = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Team not found");
   }
 
-  // Check if user is already a member
+  // If it's an invite, ensure current user is team leader
+  if (isInvite) {
+    if (team.leader.toString() !== req.user._id.toString()) {
+      throw new ApiError(403, "Only team leader can invite members");
+    }
+    if (!candidateId) {
+      throw new ApiError(400, "candidateId is required for team invites");
+    }
+  }
+
+  const targetUserId = isInvite ? candidateId : userId;
+
+  // Check if target user is already a member
   const isMember = team.members.some(
-    (m) => m.userId.toString() === userId.toString()
+    (m) => m.userId.toString() === targetUserId.toString()
   );
   if (isMember) {
-    throw new ApiError(400, "You are already a member of this team");
+    throw new ApiError(400, isInvite ? "Candidate is already a member of this team" : "You are already a member of this team");
   }
 
   // Check for existing pending request to this team
   const existingRequest = await JoinRequest.findOne({
-    sender: userId,
+    sender: targetUserId,
     team: teamId,
     status: "pending",
   });
   if (existingRequest) {
-    throw new ApiError(400, "You already have a pending request for this team");
+    throw new ApiError(400, isInvite ? "Candidate already has a pending request/invite for this team" : "You already have a pending request for this team");
   }
 
-  // Check if user has fewer than 3 total pending requests
+  // Check if target user has fewer than 3 total pending requests
   const pendingCount = await JoinRequest.countDocuments({
-    sender: userId,
+    sender: targetUserId,
     status: "pending",
   });
   if (pendingCount >= 3) {
-    throw new ApiError(400, "You cannot have more than 3 pending requests at a time");
+    throw new ApiError(400, isInvite ? "Candidate cannot have more than 3 pending requests at a time" : "You cannot have more than 3 pending requests at a time");
   }
 
   // Check slot exists and is available
@@ -73,29 +85,41 @@ const sendJoinRequest = asyncHandler(async (req, res) => {
   // Create join request
   const newRequest = await JoinRequest.create({
     team: teamId,
-    sender: userId,
+    sender: targetUserId,
     leader: team.leader,
     appliedRole,
     message: message || "",
     status: "pending",
+    isInvite: !!isInvite,
   });
 
   // Increment pending count on slot
   await incrementPending(teamId, appliedRole);
 
-  // Send notification to leader
-  await createNotification({
-    recipient: team.leader,
-    sender: userId,
-    type: "join_interest",
-    message: `${req.user.name} is interested in joining your team as ${appliedRole}`,
-    relatedRequest: newRequest._id,
-    relatedTeam: teamId,
-  });
+  // Send notification
+  if (isInvite) {
+    await createNotification({
+      recipient: candidateId,
+      sender: req.user._id,
+      type: "join_interest",
+      message: `${req.user.name} invited you to join team ${team.teamName} as ${appliedRole}`,
+      relatedRequest: newRequest._id,
+      relatedTeam: teamId,
+    });
+  } else {
+    await createNotification({
+      recipient: team.leader,
+      sender: userId,
+      type: "join_interest",
+      message: `${req.user.name} is interested in joining your team as ${appliedRole}`,
+      relatedRequest: newRequest._id,
+      relatedTeam: teamId,
+    });
+  }
 
   return res
     .status(201)
-    .json(new ApiResponse("Interest sent successfully", newRequest));
+    .json(new ApiResponse(isInvite ? "Invitation sent successfully" : "Interest sent successfully", newRequest));
 });
 
 // GET /api/join-request/my-requests
@@ -200,13 +224,21 @@ const acceptRequest = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Team not found");
   }
 
-  // Check leader
-  if (team.leader.toString() !== req.user._id.toString()) {
-    throw new ApiError(403, "Only team leader can accept requests");
+  // Dynamic authorization depending on whether it is an invite or user request
+  if (request.isInvite) {
+    // The candidate must accept the invite
+    if (request.sender.toString() !== req.user._id.toString()) {
+      throw new ApiError(403, "Only the invited candidate can accept this request");
+    }
+  } else {
+    // The team leader must accept the request
+    if (team.leader.toString() !== req.user._id.toString()) {
+      throw new ApiError(403, "Only team leader can accept requests");
+    }
   }
 
   // Check slot is still available
-  const slotAvailable = await isSlotAvailable(request.team, request.appliedRole);
+  const slotAvailable = await isSlotAvailable(team, request.appliedRole);
   if (!slotAvailable) {
     throw new ApiError(400, "Slot is already filled");
   }
@@ -229,7 +261,7 @@ const acceptRequest = asyncHandler(async (req, res) => {
   await team.save();
 
   // Fill the slot
-  await fillSlot(request.team, request.appliedRole, request.sender);
+  await fillSlot(team, request.appliedRole, request.sender);
 
   // Update request status
   request.status = "accepted";
@@ -257,12 +289,17 @@ const acceptRequest = asyncHandler(async (req, res) => {
   // Update reputation
   await updateReputation(request.sender, "accepted_stay");
 
-  // Send notification to sender
+  // Send notification to the other party
+  const recipientId = request.isInvite ? team.leader : request.sender;
+  const notifyMessage = request.isInvite
+    ? `${req.user.name} accepted your team invitation to join ${team.teamName}!`
+    : `Your request to join ${team.teamName} as ${request.appliedRole} has been accepted!`;
+
   await createNotification({
-    recipient: request.sender,
+    recipient: recipientId,
     sender: req.user._id,
     type: "request_accepted",
-    message: `Your request to join ${team.teamName} as ${request.appliedRole} has been accepted!`,
+    message: notifyMessage,
     relatedTeam: request.team,
     relatedRequest: request._id,
   });
@@ -309,9 +346,17 @@ const rejectRequest = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Team not found");
   }
 
-  // Check leader
-  if (team.leader.toString() !== req.user._id.toString()) {
-    throw new ApiError(403, "Only team leader can reject requests");
+  // Dynamic authorization depending on whether it is an invite or user request
+  if (request.isInvite) {
+    // The candidate must reject the invite
+    if (request.sender.toString() !== req.user._id.toString()) {
+      throw new ApiError(403, "Only the invited candidate can reject this request");
+    }
+  } else {
+    // The team leader must reject the request
+    if (team.leader.toString() !== req.user._id.toString()) {
+      throw new ApiError(403, "Only team leader can reject requests");
+    }
   }
 
   // Update request
@@ -322,14 +367,19 @@ const rejectRequest = asyncHandler(async (req, res) => {
   // Decrement pending count
   await decrementPending(request.team, request.appliedRole);
 
-  // Send notification to sender
+  // Send notification to the other party
+  const recipientId = request.isInvite ? team.leader : request.sender;
+  const notifyMessage = request.isInvite
+    ? `${req.user.name} declined your team invitation to join ${team.teamName}.`
+    : `Your request to join ${team.teamName} was not accepted.${
+        rejectionReason ? ` Reason: ${rejectionReason}` : ""
+      }`;
+
   await createNotification({
-    recipient: request.sender,
+    recipient: recipientId,
     sender: req.user._id,
     type: "request_rejected",
-    message: `Your request to join ${team.teamName} was not accepted.${
-      rejectionReason ? ` Reason: ${rejectionReason}` : ""
-    }`,
+    message: notifyMessage,
     relatedTeam: request.team,
     relatedRequest: request._id,
   });

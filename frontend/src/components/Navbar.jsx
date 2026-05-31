@@ -2,56 +2,74 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import NotificationBell from './NotificationBell';
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axiosInstance from '../utils/axios';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isLeader, setIsLeader] = useState(false);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
+  useEffect(() => {
+    const checkLeaderStatus = async () => {
+      if (!user?._id) return;
+      try {
+        const res = await axiosInstance.get('/teams');
+        const allTeams = res.data?.teams || res.data?.data || [];
+        const isLeaderOfAny = allTeams.some(t => {
+          const leaderId = t.leader?._id || t.leader;
+          return leaderId && String(leaderId).trim().toLowerCase() === String(user._id).trim().toLowerCase();
+        });
+        setIsLeader(isLeaderOfAny);
+      } catch (err) {
+        console.error("Error checking leader status in navbar:", err);
+      }
+    };
+    checkLeaderStatus();
+  }, [user, location.pathname]);
+
   const navLinks = [
     { name: 'Dashboard', path: '/dashboard' },
     { name: 'Teams', path: '/teams' },
     { name: 'Hackathons', path: '/hackathons' },
+    { name: '🤖 Discover Matches', path: '/discover-matches' },
   ];
 
+  if (isLeader) {
+    navLinks.push({ name: 'Leader Dashboard', path: '/leader' });
+  }
+
   return (
-    <nav className="sticky top-0 z-40 bg-main/80 backdrop-blur-md border-b border-border">
+    <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-border shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
-          {/* Logo */}
-          <div className="flex items-center">
-            <Link to="/dashboard" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded bg-primary flex items-center justify-center font-bold text-white">
+          {/* Left section: Breadcrumbs (desktop) / Logo (mobile) */}
+          <div className="flex items-center gap-4">
+            {/* Mobile Logo */}
+            <Link to="/dashboard" className="flex items-center gap-2 md:hidden">
+              <div className="w-7 h-7 rounded bg-primary flex items-center justify-center font-bold text-white text-xs">
                 P
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent hidden sm:block">
+              <span className="text-base font-black tracking-tight text-text-primary">
                 ProvenStack
               </span>
             </Link>
-          </div>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                className={`text-sm font-medium transition-colors ${
-                  location.pathname.startsWith(link.path)
-                    ? 'text-primary'
-                    : 'text-text-muted hover:text-text-primary'
-                }`}
-              >
-                {link.name}
-              </Link>
-            ))}
+            {/* Desktop Breadcrumbs */}
+            <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-text-muted uppercase tracking-wider">
+              <span>Platform</span>
+              <span className="text-border">/</span>
+              <span className="text-text-primary normal-case font-bold text-sm">
+                {location.pathname.replace('/', '').split('/')[0].replace(/-/g, ' ') || 'Dashboard'}
+              </span>
+            </div>
           </div>
 
           {/* Right actions */}
