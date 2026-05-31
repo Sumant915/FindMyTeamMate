@@ -57,8 +57,8 @@ const Register = () => {
         leetcode.trim(),
         codeforces.trim()
       );
-      toast.success("Account created successfully! Please log in.", { id: registerToast });
-      navigate("/login");
+      toast.success("Account created successfully! Please verify your email.", { id: registerToast });
+      navigate("/verify-email", { state: { email: email.trim() } });
     } catch (err) {
       const errMsg = err.response?.data?.message || err.response?.data?.data?.message || "Registration failed. Please check your inputs.";
       toast.error(errMsg, { id: registerToast });

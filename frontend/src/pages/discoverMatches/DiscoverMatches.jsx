@@ -355,6 +355,25 @@ const DiscoverMatches = () => {
                             <h4 className="font-extrabold text-text-primary text-base truncate group-hover:text-primary transition-colors">{match.name}</h4>
                             <p className="text-xs text-primary font-bold truncate capitalize mt-0.5">{match.preferredRole}</p>
                             
+                            {/* Verified Social Profile Badges */}
+                            <div className="flex flex-wrap gap-1 mt-1.5">
+                              {match.githubVerified && (
+                                <span className="inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[8px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm" title={`GitHub: @${match.githubUsername}`}>
+                                  GitHub ✅
+                                </span>
+                              )}
+                              {match.leetcodeVerified && (
+                                <span className="inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[8px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm" title={`LeetCode: @${match.leetcodeUsername}`}>
+                                  LeetCode ✅
+                                </span>
+                              )}
+                              {match.linkedinVerified && (
+                                <span className="inline-flex items-center gap-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[8px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm" title={`LinkedIn: ${match.linkedinUrl}`}>
+                                  LinkedIn ✅
+                                </span>
+                              )}
+                            </div>
+
                             {isProfileIncomplete && (
                               <span className="bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider block mt-1.5 w-fit">
                                 ⚠️ Profile Incomplete

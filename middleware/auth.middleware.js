@@ -33,6 +33,15 @@ let authMiddleware = async (req, res, next) => {
       });
     }
 
+    // Enforce email verification check for API access
+    const isRequired = process.env.EMAIL_VERIFICATION_REQUIRED !== "false";
+    if (isRequired && user.emailVerified === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your email before logging in.",
+      });
+    }
+
     // Attach user to request
     req.user = user;
 

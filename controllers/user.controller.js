@@ -2,6 +2,7 @@ const asyncHandler = require("../utils/asyncHandler");
 const ApiError = require("../utils/apiError");
 const ApiResponse = require("../utils/apiResponse");
 const User = require("../models/user.model");
+const axios = require("axios");
 const {
   getCurrentUserService,
   updateProfileService,
@@ -116,6 +117,184 @@ const getUserReputationController = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse("User reputation statistics fetched successfully", reputationData));
 });
 
+const updateAIScore = async (user) => {
+  let score = 0;
+
+  // 1. Social Profile Verification points (up to 50 pts)
+  if (user.githubVerified) score += 20;
+  if (user.leetcodeVerified) score += 20;
+  if (user.linkedinVerified) score += 10;
+
+  // 2. Profile Completion points (up to 50 pts)
+  const hasSkills = user.skills && user.skills.length > 0;
+  const hasCollege = user.education?.institutionName && user.education.institutionName.trim() !== "" && user.education.institutionName.trim() !== "ProvenStack University";
+  const hasBio = user.bio && user.bio.trim() !== "";
+  const hasLocation = user.location && user.location.trim() !== "";
+
+  let completionPercent = 0;
+  if (hasSkills) completionPercent += 15;
+  if (hasCollege) completionPercent += 15;
+  if (hasBio) completionPercent += 10;
+  if (hasLocation) completionPercent += 10;
+
+  score += completionPercent;
+
+  user.scores = user.scores || {};
+  user.scores.ai = score;
+
+  // Update total score
+  user.scores.total = (user.scores.github || 0) + (user.scores.leetcode || 0) + (user.scores.cf || 0) + (user.scores.projects || 0) + score;
+
+  // Update tier dynamically
+  if (user.scores.total > 3000) {
+    user.tier = "Elite";
+  } else if (user.scores.total > 2000) {
+    user.tier = "ProBuilder";
+  } else if (user.scores.total > 1000) {
+    user.tier = "Builder";
+  } else {
+    user.tier = "Beginner";
+  }
+
+  await user.save();
+};
+
+const verifyGithubController = asyncHandler(async (req, res) => {
+  const { githubUsername } = req.body;
+  if (!githubUsername || !githubUsername.trim()) {
+    throw new ApiError(400, "GitHub Username is required");
+  }
+
+  try {
+    // Lookup GitHub profile (User-Agent header is required by GitHub API)
+    const githubRes = await axios.get(`https://api.github.com/users/${githubUsername.trim()}`, {
+      headers: {
+        "User-Agent": "ProvenStack-Hackathon-App",
+      },
+    });
+
+    if (githubRes.status === 200) {
+      const user = await User.findById(req.user._id);
+      if (!user) {
+        throw new ApiError(404, "User not found");
+      }
+
+      user.githubUsername = githubUsername.trim();
+      user.githubVerified = true;
+      await updateAIScore(user);
+
+      return res.status(200).json(new ApiResponse("GitHub profile connected and verified successfully", { user }));
+    } else {
+      throw new Error();
+    }
+  } catch (error) {
+    throw new ApiError(400, "Invalid GitHub Username");
+  }
+});
+
+const verifyLeetcodeController = asyncHandler(async (req, res) => {
+  const { leetcodeUsername } = req.body;
+  if (!leetcodeUsername || !leetcodeUsername.trim()) {
+    throw new ApiError(400, "LeetCode Username is required");
+  }
+
+  try {
+    // LeetCode GraphQL profile query check
+    const leetcodeRes = await axios.post(
+      "https://leetcode.com/graphql",
+      {
+        query: `query getUserProfile($username: String!) {
+          matchedUser(username: $username) {
+            username
+          }
+        }`,
+        variables: { username: leetcodeUsername.trim() },
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "Referer": "https://leetcode.com/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        },
+      }
+    );
+
+    if (leetcodeRes.status === 200 && leetcodeRes.data?.data?.matchedUser) {
+      const user = await User.findById(req.user._id);
+      if (!user) {
+        throw new ApiError(404, "User not found");
+      }
+
+      user.leetcodeUsername = leetcodeUsername.trim();
+      user.leetcodeVerified = true;
+      await updateAIScore(user);
+
+      return res.status(200).json(new ApiResponse("LeetCode profile connected and verified successfully", { user }));
+    } else {
+      throw new Error();
+    }
+  } catch (error) {
+    throw new ApiError(400, "Invalid LeetCode Username");
+  }
+});
+
+const verifyLinkedinController = asyncHandler(async (req, res) => {
+  const { linkedinUrl } = req.body;
+  if (!linkedinUrl || !linkedinUrl.trim()) {
+    throw new ApiError(400, "LinkedIn Profile URL is required");
+  }
+
+  // Enforce pattern and check format
+  const isValid = linkedinUrl.includes("linkedin.com/in/") || linkedinUrl.includes("linkedin.com/in");
+  if (!isValid) {
+    throw new ApiError(400, "Invalid LinkedIn Profile URL");
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  user.linkedinUrl = linkedinUrl.trim();
+  user.linkedinVerified = true;
+  await updateAIScore(user);
+
+  return res.status(200).json(new ApiResponse("LinkedIn profile connected and verified successfully", { user }));
+});
+
+const disconnectGithubController = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) throw new ApiError(404, "User not found");
+
+  user.githubUsername = "";
+  user.githubVerified = false;
+  await updateAIScore(user);
+
+  return res.status(200).json(new ApiResponse("GitHub profile disconnected successfully", { user }));
+});
+
+const disconnectLeetcodeController = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) throw new ApiError(404, "User not found");
+
+  user.leetcodeUsername = "";
+  user.leetcodeVerified = false;
+  await updateAIScore(user);
+
+  return res.status(200).json(new ApiResponse("LeetCode profile disconnected successfully", { user }));
+});
+
+const disconnectLinkedinController = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) throw new ApiError(404, "User not found");
+
+  user.linkedinUrl = "";
+  user.linkedinVerified = false;
+  await updateAIScore(user);
+
+  return res.status(200).json(new ApiResponse("LinkedIn profile disconnected successfully", { user }));
+});
+
 module.exports = {
   getCurrentUserController,
   updateProfileController,
@@ -123,4 +302,10 @@ module.exports = {
   getSingleUserController,
   exploreUsersController,
   getUserReputationController,
+  verifyGithubController,
+  verifyLeetcodeController,
+  verifyLinkedinController,
+  disconnectGithubController,
+  disconnectLeetcodeController,
+  disconnectLinkedinController,
 };

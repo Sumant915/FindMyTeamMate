@@ -97,7 +97,7 @@ const PublicProfile = () => {
           <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
             <h3 className="text-sm font-bold text-text-muted uppercase tracking-widest mb-4">Reputation</h3>
             <div className="text-center py-4 bg-input/50 border border-border rounded-lg mb-4">
-              <span className="text-5xl font-black text-primary">{profile.score?.totalScore || 0}</span>
+              <span className="text-5xl font-black text-primary">{profile.scores?.total || profile.score?.totalScore || 0}</span>
               <p className="text-xs text-text-muted uppercase tracking-wider mt-2 font-semibold">Total Verified Score</p>
             </div>
             

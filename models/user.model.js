@@ -181,6 +181,51 @@ const userSchema = new mongoose.Schema(
       default: "unverified",
     },
 
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    otpCode: {
+      type: String,
+      default: null,
+    },
+
+    otpExpiresAt: {
+      type: Date,
+      default: null,
+    },
+
+    githubUsername: {
+      type: String,
+      default: "",
+    },
+
+    githubVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    leetcodeUsername: {
+      type: String,
+      default: "",
+    },
+
+    leetcodeVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    linkedinUrl: {
+      type: String,
+      default: "",
+    },
+
+    linkedinVerified: {
+      type: Boolean,
+      default: false,
+    },
+
   
     hackathonsCompleted: {
       type: Number,

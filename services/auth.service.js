@@ -6,6 +6,7 @@ const {
   generateAccessToken,
   generateRefreshToken,
 } = require("../utils/generateToken");
+const { sendOtpEmail } = require("./mail.service");
 
 
 // REGISTER SERVICE
@@ -17,6 +18,10 @@ let registerService = async (data) => {
       name,
       email,
       password,
+      location,
+      github,
+      leetcode,
+      codeforces,
     } = data;
 
     // validation
@@ -45,26 +50,48 @@ let registerService = async (data) => {
       10
     );
 
+    // generate random 6 digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const hashedOtp = bcrypt.hashSync(otp, 10);
+    const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+
+    const isRequired = process.env.EMAIL_VERIFICATION_REQUIRED !== "false";
+
+    // Print OTP in backend terminal in the required dev format
+    console.log(`[DEV OTP] [${email}] -> ${otp}`);
+
     // create user
     let newUser = await userModel.create({
       name,
       email,
       password: hashPass,
+      location: location || "",
+      github: github || "",
+      leetcode: leetcode || "",
+      codeforces: codeforces || "",
+      emailVerified: !isRequired,
+      otpCode: hashedOtp,
+      otpExpiresAt,
     });
 
-    // generate tokens
-    let accessToken =
-      generateAccessToken(newUser._id);
+    // Send OTP to email
+    if (isRequired) {
+      await sendOtpEmail(email, otp);
+    } else {
+      try {
+        await sendOtpEmail(email, otp);
+      } catch (err) {
+        console.warn(`[DEV MODE] SMTP delivery failed but ignored since verification is not required.`);
+      }
+    }
 
-    let refreshToken =
-      generateRefreshToken(newUser._id);
-
-    // if refreshToken field exists in model
-    newUser.refreshToken = refreshToken;
-    await newUser.save();
+    // Return empty tokens on registration since they must verify first, or they can't log in
+    let accessToken = "";
+    let refreshToken = "";
 
     // remove password
     newUser.password = undefined;
+    newUser.otpCode = undefined; // safety: do not leak hashed OTP
 
     return {
       accessToken,
@@ -126,6 +153,15 @@ let loginService = async (data) => {
       throw new ApiError(
         401,
         "Invalid credentials"
+      );
+    }
+
+    // Enforce email verification check
+    const isRequired = process.env.EMAIL_VERIFICATION_REQUIRED !== "false";
+    if (isRequired && isExist.emailVerified === false) {
+      throw new ApiError(
+        403,
+        "Please verify your email before logging in."
       );
     }
 

@@ -425,9 +425,198 @@ const Profile = () => {
                   <p className="text-xs text-text-muted font-medium italic">No education metrics registered.</p>
                 )}
               </div>
+
+              {/* Connected Profiles Section */}
+              <div className="glass-card bg-[#141417]/85 p-6 border border-[#232329] rounded-2xl shadow-sm space-y-4">
+                <h3 className="font-bold text-white text-xs uppercase tracking-wide border-b border-[#232329] pb-2 flex items-center gap-1.5">
+                  <span>🔒</span> Connected Profiles & Verification
+                </h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                  {/* GitHub */}
+                  <ConnectedItem 
+                    name="GitHub"
+                    label="GitHub Username"
+                    buttonText="Verify GitHub"
+                    username={user?.githubUsername}
+                    isVerified={user?.githubVerified}
+                    placeholder="e.g. ashutosh2109"
+                    onVerify={async (val) => {
+                      await axios.post('/users/verify/github', { githubUsername: val });
+                      await getMe();
+                    }}
+                    onDisconnect={async () => {
+                      await axios.post('/users/disconnect/github');
+                      await getMe();
+                    }}
+                  />
+
+                  {/* LeetCode */}
+                  <ConnectedItem 
+                    name="LeetCode"
+                    label="LeetCode Username"
+                    buttonText="Verify LeetCode"
+                    username={user?.leetcodeUsername}
+                    isVerified={user?.leetcodeVerified}
+                    placeholder="e.g. ashu_codes"
+                    onVerify={async (val) => {
+                      await axios.post('/users/verify/leetcode', { leetcodeUsername: val });
+                      await getMe();
+                    }}
+                    onDisconnect={async () => {
+                      await axios.post('/users/disconnect/leetcode');
+                      await getMe();
+                    }}
+                  />
+
+                  {/* LinkedIn */}
+                  <ConnectedItem 
+                    name="LinkedIn"
+                    label="LinkedIn URL"
+                    buttonText="Verify LinkedIn"
+                    username={user?.linkedinUrl}
+                    isVerified={user?.linkedinVerified}
+                    placeholder="e.g. linkedin.com/in/ashutosh"
+                    onVerify={async (val) => {
+                      await axios.post('/users/verify/linkedin', { linkedinUrl: val });
+                      await getMe();
+                    }}
+                    onDisconnect={async () => {
+                      await axios.post('/users/disconnect/linkedin');
+                      await getMe();
+                    }}
+                  />
+                </div>
+              </div>
+
             </div>
           )}
         </div>
+      </div>
+    </div>
+  );
+};
+
+const ConnectedItem = ({ name, label, buttonText, username, isVerified, placeholder, onVerify, onDisconnect }) => {
+  const [inputValue, setInputValue] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [verificationError, setVerificationError] = useState('');
+
+  useEffect(() => {
+    if (username) {
+      setInputValue(username);
+    } else {
+      setInputValue('');
+    }
+    setVerificationError('');
+  }, [username, isVerified]);
+
+  const handleConnect = async (e) => {
+    e.preventDefault();
+    if (!inputValue.trim()) return toast.error(`${label} is required`);
+    
+    setLoading(true);
+    setVerificationError('');
+    const connectToast = toast.loading(`Verifying ${name} profile...`);
+    try {
+      await onVerify(inputValue.trim());
+      toast.success(`${name} verified successfully!`, { id: connectToast });
+    } catch (err) {
+      const errMsg = err.response?.data?.message || `Failed to verify ${name} profile`;
+      toast.error(errMsg, { id: connectToast });
+      if (name === 'LinkedIn') {
+        setVerificationError('❌ Invalid URL Format');
+      } else {
+        setVerificationError('❌ Invalid Username');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDisconnect = async () => {
+    if (!window.confirm(`Are you sure you want to disconnect your ${name} profile?`)) return;
+    
+    setLoading(true);
+    setVerificationError('');
+    const disconnectToast = toast.loading(`Disconnecting ${name}...`);
+    try {
+      await onDisconnect();
+      toast.success(`${name} disconnected successfully.`, { id: disconnectToast });
+      setInputValue('');
+    } catch (err) {
+      toast.error(`Failed to disconnect ${name}`, { id: disconnectToast });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="bg-[#18181c] border border-[#232329] rounded-xl p-4 flex flex-col justify-between space-y-4 shadow-inner">
+      <div className="space-y-1">
+        <h4 className="text-xs font-extrabold text-white flex items-center gap-1.5">
+          {name === 'GitHub' && '🐙'}
+          {name === 'LeetCode' && '💻'}
+          {name === 'LinkedIn' && '💼'}
+          <span>{name}</span>
+        </h4>
+        <p className="text-[9px] text-text-muted font-bold tracking-wider uppercase">Connection Status</p>
+      </div>
+
+      <div className="space-y-3">
+        <form onSubmit={handleConnect} className="space-y-3">
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
+              {label}
+            </label>
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => {
+                setInputValue(e.target.value);
+                if (verificationError) setVerificationError('');
+              }}
+              placeholder={placeholder}
+              disabled={loading || isVerified}
+              className="w-full px-3 py-2 rounded-lg border border-[#232329] bg-[#141417] text-xs font-semibold text-white focus:outline-none focus:border-violet-500 transition-all placeholder-gray-600 disabled:opacity-50 disabled:bg-[#111113]"
+            />
+          </div>
+
+          {isVerified ? (
+            <div className="space-y-2">
+              <div className="p-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg flex items-center justify-center gap-1 shadow-inner select-none animate-pulse">
+                <span>✅ Verified</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleDisconnect}
+                disabled={loading}
+                className="w-full text-center py-2 text-[10px] font-extrabold text-red-400 hover:text-red-300 transition-colors uppercase tracking-wider select-none border border-red-500/20 hover:border-red-500/40 bg-red-500/5 rounded-lg active:scale-95 duration-200"
+              >
+                Disconnect
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="submit"
+                disabled={loading || !inputValue.trim()}
+                className="w-full py-2 btn-primary rounded-lg text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1 bg-violet-600 hover:bg-violet-500 text-white disabled:opacity-50 active:scale-95 duration-200 border-none cursor-pointer"
+              >
+                {loading ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                ) : (
+                  <span>{buttonText}</span>
+                )}
+              </button>
+              {verificationError && (
+                <div className="p-2 bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold rounded-lg flex items-center justify-center gap-1 shadow-inner select-none">
+                  <span>{verificationError}</span>
+                </div>
+              )}
+            </div>
+          )}
+        </form>
       </div>
     </div>
   );

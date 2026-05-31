@@ -44,6 +44,12 @@ const Login = () => {
     } catch (err) {
       const errMsg = err.response?.data?.message || err.response?.data?.data?.message || "Invalid credentials. Please try again.";
       toast.error(errMsg, { id: loginToast });
+      
+      if (errMsg === "Please verify your email before logging in.") {
+        setTimeout(() => {
+          navigate("/verify-email", { state: { email: email.trim() } });
+        }, 1200);
+      }
     } finally {
       setIsSubmitting(false);
     }

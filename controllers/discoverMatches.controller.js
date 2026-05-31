@@ -231,7 +231,13 @@ const discoverMatchesController = asyncHandler(async (req, res) => {
       whyReasoning,
       connectionStatus: connInfo.status,
       connectionId: connInfo.connectionId || null,
-      isConnectionSender: connInfo.isSender || false
+      isConnectionSender: connInfo.isSender || false,
+      githubUsername: candidate.githubUsername || "",
+      githubVerified: candidate.githubVerified || false,
+      leetcodeUsername: candidate.leetcodeUsername || "",
+      leetcodeVerified: candidate.leetcodeVerified || false,
+      linkedinUrl: candidate.linkedinUrl || "",
+      linkedinVerified: candidate.linkedinVerified || false
     };
   });
 

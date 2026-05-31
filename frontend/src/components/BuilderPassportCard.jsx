@@ -41,14 +41,14 @@ const BuilderPassportCard = ({ user }) => {
         <div className="flex flex-col">
           <span className="text-xs text-text-muted uppercase tracking-wider">GitHub</span>
           <span className="text-sm font-medium text-text-primary">
-            {user.githubId ? 'Connected' : 'Not linked'}
+            {user.githubVerified && user.githubUsername ? `@${user.githubUsername}` : 'Not linked'}
           </span>
         </div>
         <div className="flex flex-col">
           <span className="text-xs text-text-muted uppercase tracking-wider">Score</span>
           <div className="flex items-center gap-1 text-sm font-medium text-warning">
             <StarIcon className="w-4 h-4" />
-            <span>{user.score?.totalScore || 0}</span>
+            <span>{user.scores?.total || user.score?.totalScore || 0}</span>
           </div>
         </div>
       </div>
